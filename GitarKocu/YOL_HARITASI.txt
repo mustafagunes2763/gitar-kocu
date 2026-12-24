@@ -25,6 +25,7 @@ BİTENLER
            teknikler; yeni amfi (kabin, koro, delay, reverb, hazır tonlar); şarkının tonunu
            ve akordunu bulma, yarım ses kaydırma; tabı PDF yapma; siteden tek tuşla
            güncelleme. Hepsi testler/test_yenilikler.py ile denetleniyor.
+           Ders sekmesi: 21 günlük başlangıç programı (motor/dersler.py), testler/test_dersler.py.
 
 DURUM
   Kurulum, şarkı ayırma, nota çıkarma ve ASIO sesi gerçek PC'de çalıştı (Kasım 2026).

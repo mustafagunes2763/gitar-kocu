@@ -18,7 +18,7 @@ UYG = os.path.join(DEPO, "GitarKocu")
 sys.path.insert(0, UYG)
 sys.dont_write_bytecode = True
 
-from motor import alistirma as A, plan  # noqa: E402
+from motor import alistirma as A, dersler, plan  # noqa: E402
 from motor.amfi import HAZIR_TONLAR, VARSAYILAN  # noqa: E402
 from motor.efekt import KABINLER, YANKILAR  # noqa: E402
 from motor.surum import SURUM  # noqa: E402
@@ -51,14 +51,14 @@ def demo():
             return f.read()
     s, t = oku("index.html"), oku("tab.js")
     ornek = {}
-    for k in A.KATALOG:
+    for k in A.KATALOG + [{"id": "ders_" + d, "hedef": x["bpm"] + 20} for d, x in dersler.ALISTIRMALAR.items()]:
         u = A.olustur(k["id"], {}, k["hedef"])
         ornek[k["id"]] = {"ad": u["ad"], "belge": u["belge"], "dongu": u["dongu"]}
     belge = {**ornek["punk"]["belge"], "vuruslar": [0.4 + i * 60 / 126 for i in range(500)], "olcu_bas": 0}
     olculer = {"11": {"d": 12, "h": 7}, "12": {"d": 12, "h": 6}, "30": {"d": 10, "h": 3}}
     p = plan.olustur(datetime.date(2026, 12, 24), 15, 1, {"id": "inner", "ad": "Örnek Grup - Örnek Şarkı", "belge": belge, "olculer": olculer}, lambda k, v: v)
     veri = {"baslangic": {"surum": SURUM, "tonlar": HAZIR_TONLAR, "amfi_varsayilan": VARSAYILAN, "yankilar": {k: v[0] for k, v in YANKILAR.items()},
-                          "kabinler": [{"id": k, "ad": v[0]} for k, v in KABINLER.items()], "alistirma": A.secenekler()}, "ornek": ornek, "plan": p}
+                          "kabinler": [{"id": k, "ad": v[0]} for k, v in KABINLER.items()], "alistirma": A.secenekler(), "ders": dersler.icerik()}, "ornek": ornek, "plan": p}
     logo = os.path.join(UYG, "arayuz", "logo_varsayilan.png")
     with open(logo, "rb") as f:
         logo64 = "data:image/png;base64," + base64.b64encode(f.read()).decode()

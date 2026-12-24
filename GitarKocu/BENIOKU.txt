@@ -8,6 +8,8 @@ Ekranlar (soldaki menü):
                hazır tab içe aktarma
   Şarkılar   : Şarkı ekleme ve 6 parçaya ayırma (davul, bas, vokal, gitar,
                piyano, diğer), kütüphane, %1 adımlı hız ayarı
+  Ders       : Sıfırdan başlayana 21 günlük program: videolar, çalınabilir ve puanlanan
+               alıştırmalar, akor şemaları, işaretlenen günler
   Alıştırma  : 15 dakikalık günlük çalışma; ısınma, gam, akor geçişi, çekiç/çekme,
                bend... tempo merdiveniyle
   Akort      : Akort aleti (standart, yarım ton aşağı, Drop D ve diğerleri)
@@ -107,6 +109,15 @@ sesinde tellere vurursun, program gecikmeyi ölçüp kaydeder.
    düğmeler o ölçüyü döngüye alır; döngüde her turun yüzdesi yan yana görünür.
 Akorlarda kök notaya bakılır (Sıkı'da diğer notalara da). Tab yanlışsa puan da
 yanlış çıkar: önce tabı düzelt.
+
+
+21 GÜNLÜK DERS
+--------------
+"Ders" ekranında klavyeden bir gün seç; günde yaklaşık 35 dakika sürer. Önce "Kurulum".
+Videolar Windows'un tarayıcısında açılır. Alıştırmada "Dinle" örneği çalar, "Çal, puanla"
+Çal ekranında açar: bir turu %90 ve üstü çalınca hız artar. Üstteki "Yaptım, derse dön"
+adımı işaretler. İlerlemen bu bilgisayarda saklanır, güncelleme silmez.
+Uygulama açıkken videodan ses gelmezse videoyu telefondan izle.
 
 
 ALIŞTIRMA VE GÜNLÜK ÇALIŞMA

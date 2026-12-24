@@ -13,7 +13,7 @@ from .algilama import YinAlgilayici
 from .calar import Calar
 from .hakem import Hakem, Kalibrasyon, VurusAlgilayici
 from .amfi import Amfi
-from .dosya import ses_oku, ses_yaz
+from .dosya import ses_oku, ses_yaz, yeniden_ornekle
 from .metronom import Metronom, Sayim
 from .notalar import en_yakin_tel, frekans_bilgi, midi_frekans, midi_isim
 
@@ -623,6 +623,16 @@ class SesMotoru:
         if self.isl:
             self.isl.dinleti = [veri, 0, ad]
 
+    def dinleti_ver(self, veri, sr, ad):
+        """Hazir ses dizisini (ornek: ders alistirmasi, akor) kulakliktan calar."""
+        if not self.isl:
+            raise RuntimeError(SES_KAPALI)
+        hedef = self.ayar["sr"]
+        if sr != hedef:
+            veri = yeniden_ornekle(veri, sr, hedef)
+        if self.isl:
+            self.isl.dinleti = [np.asarray(veri, np.float32), 0, ad]
+
     def dinleti_dur(self):
         if self.isl:
             self.isl.dinleti = None
@@ -636,5 +646,5 @@ class SesMotoru:
             "sayim_kalan": s.kalan if s is not None else None,
             "kayit": {"sn": round(isl.kayit_ornek / isl.sr, 1), "doldu": isl.kayit_ornek >= KAYIT_SINIR_SN * isl.sr}
             if isl.kayit is not None else None,
-            "dinleti": {"ad": d[2], "sn": round(d[1] / isl.sr, 1), "sure": round(len(d[0]) / isl.sr, 1)} if d is not None else None,
+            "dinleti": {"ad": d[2], "sn": round(d[1] / isl.sr, 2), "sure": round(len(d[0]) / isl.sr, 1)} if d is not None else None,
         }

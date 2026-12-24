@@ -1,14 +1,12 @@
 {
-  "surum": "2026.12.24",
+  "surum": "2026.12.24.1",
   "zip": "GitarKocu.zip",
-  "sha256": "21dd7538fddb03aa5f4afa676b6b8d7c07212ae0200affb308e91c184be3f638",
-  "boyut": 296691,
+  "sha256": "1b30b3cd564778b525fe1d0b5638e0fb1c189bf402ee4d6b1418674363fffce8",
+  "boyut": 313393,
   "kur_gerekli": false,
   "notlar": [
-    "Alıştırma modu ve 15 dakikalık günlük çalışma",
-    "Yeni amfi: kabin, delay, reverb, hazır tonlar",
-    "Şarkının tonunu ve akordunu bulma, yarım ses kaydırma",
-    "Yavaşlatınca net davul",
-    "Tabda bend, çekiç, kaydırma; PDF çıktısı"
+    "Yeni Ders sekmesi: sıfırdan 21 günlük elektro gitar programı",
+    "Ders alıştırmalarını dinle, çal, puanını gör",
+    "Akor şemasına dokununca sesi duyulur"
   ]
 }

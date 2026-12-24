@@ -39,7 +39,7 @@ def _yakalanmamis(tur, deger, iz):
 
 sys.excepthook = _yakalanmamis
 
-from motor import alistirma, guncelle, iceaktar, plan  # noqa: E402
+from motor import alistirma, dersler, guncelle, iceaktar, plan  # noqa: E402
 from motor.amfi import HAZIR_TONLAR, VARSAYILAN as AMFI_VARSAYILAN  # noqa: E402
 from motor.dosya import desteklenen, json_oku, json_yaz  # noqa: E402
 from motor.efekt import KABINLER, YANKILAR, kabin_yukle  # noqa: E402
@@ -139,7 +139,8 @@ class Api:
                 "akortlar": {k: v["ad"] for k, v in AKORTLAR.items()},
                 "akort_teller": {k: v["teller"] for k, v in AKORTLAR.items()},
                 "tonlar": HAZIR_TONLAR, "amfi_varsayilan": AMFI_VARSAYILAN, "kabinler": self._kabin_listesi(),
-                "yankilar": {k: v[0] for k, v in YANKILAR.items()}, "alistirma": alistirma.secenekler()}
+                "yankilar": {k: v[0] for k, v in YANKILAR.items()}, "alistirma": alistirma.secenekler(),
+                "ders": dersler.icerik()}
 
     @guvenli
     def cihazlar(self, yenile=False):
@@ -552,6 +553,7 @@ class Api:
             u = alistirma.olustur(a["id"], a.get("ayar"), hedef)
             c = self._motor.calar
             c.oynat(False)
+            self._motor.dinleti_dur()
             if c.sarki_id == u["id"]:
                 c.kapat_sarki()
             eski = {}
@@ -567,6 +569,77 @@ class Api:
             self._yukle_sarki(b, {"parcalar": eski.get("parcalar") or {"guitar": {"ses": 0.7}}, "ana": eski.get("ana", 0.8),
                                   "hiz": hiz, "ton": 0, "dongu": {"acik": True, "a": a_, "b": b_}})
             return {"ok": True, "id": u["id"], "ad": u["ad"]}
+
+    # ----- 21 gunluk ders -----
+    def _ders_durum(self):
+        d = self._ayar.get("ders") or {}
+        en_iyi = {}
+        for k in dersler.ALISTIRMALAR:
+            g = [x for x in self._istatistik.gecmis("alistirma_ders_" + k) if x.get("mod") == "akis"]
+            if g:
+                x = max(g, key=lambda x: (x["yuzde"], x.get("bpm") or 0))
+                en_iyi[k] = {"yuzde": x["yuzde"], "bpm": x.get("bpm")}
+        return {"bitti": d.get("bitti", {}), "gun": d.get("gun"), "hiz": d.get("hiz", {}), "en_iyi": en_iyi}
+
+    @guvenli
+    def ders_durum(self):
+        return {"ok": True, **self._ders_durum()}
+
+    @guvenli
+    def ders_isaretle(self, gun, adimlar, bitti):
+        """Bir gunun adimlarini bitti / bitmedi yapar."""
+        gun = int(gun)
+        d = {**(self._ayar.get("ders") or {})}
+        b = dict(d.get("bitti", {}))
+        for i in adimlar:
+            if not 0 <= int(i) < len(dersler.GUNLER[gun]["b"]):
+                raise ValueError("Böyle bir ders adımı yok.")
+            if bitti:
+                b[f"{gun}_{int(i)}"] = int(time.time())
+            else:
+                b.pop(f"{gun}_{int(i)}", None)
+        d["bitti"] = b
+        self._ayar["ders"] = d
+        self._kaydet()
+        return {"ok": True, **self._ders_durum()}
+
+    @guvenli
+    def ders_hatirla(self, gun=None, hiz=None):
+        """Son acilan gun ve alistirmalarda secilen hizlar."""
+        d = {**(self._ayar.get("ders") or {})}
+        if gun is not None:
+            d["gun"] = min(len(dersler.GUNLER) - 1, max(0, int(gun)))
+        if hiz:
+            d["hiz"] = {**d.get("hiz", {}), **{k: min(160, max(30, int(v))) for k, v in hiz.items() if k in dersler.ALISTIRMALAR}}
+        self._ayar["ders"] = d
+        self._kaydet()
+        return {"ok": True}
+
+    @guvenli
+    def ders_dinle(self, id_, bpm):
+        """Alistirmayi bir kez, sayimla birlikte kulakliktan calar."""
+        u = alistirma.olustur("ders_" + id_, {}, float(bpm))
+        self._motor.calar.oynat(False)
+        self._motor.dinleti_ver(u["parcalar"]["guitar"] * 0.9 + u["parcalar"]["drums"] * 0.35, u["sr"], "ders:" + id_)
+        return {"ok": True, "bas": u["dongu"][0]}
+
+    @guvenli
+    def akor_cal(self, ad):
+        """Akor semasina dokununca sesini duyurur."""
+        perdeler = dersler.AKORLAR[ad][1]
+        teller = alistirma.TELLER
+        n = [{"t": 0.02 + 0.03 * i, "sure": 2.2, "midi": teller[i] + p} for i, p in enumerate(perdeler) if p is not None]
+        self._motor.dinleti_ver(tab_sesi(n, alistirma.SR, int(2.6 * alistirma.SR)) * 0.8, alistirma.SR, "akor:" + ad)
+        return {"ok": True}
+
+    @guvenli
+    def baglanti_ac(self, url):
+        """Ders videosu gibi baglantilari Windows'un kendi tarayicisinda acar."""
+        import webbrowser
+        if not str(url).startswith("https://"):
+            raise ValueError("Bu bağlantı açılamaz.")
+        webbrowser.open(str(url))
+        return {"ok": True}
 
     def _plan_sarkisi(self):
         adaylar = [b for b in self._kutuphane.liste() if b.get("tur") != "alistirma" and b.get("durum") == "hazir"]

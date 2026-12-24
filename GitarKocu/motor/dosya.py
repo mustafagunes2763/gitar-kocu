@@ -59,7 +59,7 @@ def _wav_oku(yol):
     return x[:, :2], sr
 
 
-def _yeniden_ornekle(x, sr, hedef):
+def yeniden_ornekle(x, sr, hedef):
     if not hedef or hedef == sr:
         return x
     from scipy.signal import resample_poly
@@ -73,7 +73,7 @@ def ses_oku(yol: str, hedef_sr: int = None):
         import av
     except ImportError:
         x, sr = _wav_oku(yol)
-        return _yeniden_ornekle(x, sr, hedef_sr), (hedef_sr or sr)
+        return yeniden_ornekle(x, sr, hedef_sr), (hedef_sr or sr)
 
     parcalar = []
     with av.open(yol) as kap:

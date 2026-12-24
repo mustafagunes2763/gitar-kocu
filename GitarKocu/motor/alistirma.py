@@ -3,6 +3,7 @@
 (puanlama, bekleme, yavaslatma, otomatik hizlanma) alistirmada da calisir."""
 import numpy as np
 
+from . import dersler
 from .notalar import NOTA_EN, NOTA_TR
 from .tabses import tab_sesi
 
@@ -55,6 +56,8 @@ KATALOG = [
      "aciklama": "Hep aşağı pena, sekizlik. Kol değil bilek çalışsın; yorulunca dur."},
 ]
 _KATALOG = {k["id"]: k for k in KATALOG}
+# Ders programinin alistirmalari: listede ve gunluk planda gorunmez, Ders ekranindan acilir
+_KATALOG.update({"ders_" + k: {"id": "ders_" + k, "ad": x["ad"], "bpm": x["bpm"], "hedef": x["bpm"] + 40, "ayar": {}} for k, x in dersler.ALISTIRMALAR.items()})
 
 
 def _acik(tel):
@@ -110,6 +113,17 @@ def _tam_tur(n, adim, en_az=4, en_cok=12):
 def _uret(id_, a):
     """Donus: (olaylar [(vurus, sure, [(tel, perde)], tk)], olcu_sayisi, bas kokleri [olcu basina midi])"""
     adim = RITIMLER.get(str(a.get("ritim")), RITIMLER["8"])[1]
+    if id_.startswith("ders_"):
+        olculer = dersler.ALISTIRMALAR[id_[5:]]["olculer"]
+        olculer = olculer * max(1, 8 // len(olculer))        # kisa kalip birkac kez doner
+        o, bas = [], []
+        for i, olcu in enumerate(olculer):
+            v = i * 4.0
+            for yerler, sekizlik, tk in olcu:
+                o.append((v, sekizlik * 0.5, yerler, tk))
+                v += sekizlik * 0.5
+            bas.append(min(_acik(t) + p for t, p in olcu[0][0]))
+        return o, len(olculer), bas
     if id_ == "acik_tel":
         o = []
         for i, tel in enumerate((6, 5, 4, 3, 2, 1, 2, 4)):

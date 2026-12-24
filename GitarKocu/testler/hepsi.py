@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 KLASOR = os.path.dirname(os.path.abspath(__file__))
-TESTLER = ["test_motor.py", "test_calar.py", "test_nota.py", "test_kutuphane.py", "test_hakem.py", "test_pratik.py", "test_iceaktar.py", "test_hatalar.py", "test_yenilikler.py"]
+TESTLER = ["test_motor.py", "test_calar.py", "test_nota.py", "test_kutuphane.py", "test_hakem.py", "test_pratik.py", "test_iceaktar.py", "test_hatalar.py", "test_yenilikler.py", "test_dersler.py"]
 
 basarisiz = []
 for t in TESTLER:
