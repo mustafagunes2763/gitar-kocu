@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+sarkilar/
+kayitlar/
+kabinler/
+onceki_surum/
+ayarlar.json
+istatistik.json
+hata_kaydi.txt*
+ses_testi.txt

@@ -1,0 +1,14 @@
+{
+  "surum": "2026.12.24",
+  "zip": "GitarKocu.zip",
+  "sha256": "21dd7538fddb03aa5f4afa676b6b8d7c07212ae0200affb308e91c184be3f638",
+  "boyut": 296691,
+  "kur_gerekli": false,
+  "notlar": [
+    "Alıştırma modu ve 15 dakikalık günlük çalışma",
+    "Yeni amfi: kabin, delay, reverb, hazır tonlar",
+    "Şarkının tonunu ve akordunu bulma, yarım ses kaydırma",
+    "Yavaşlatınca net davul",
+    "Tabda bend, çekiç, kaydırma; PDF çıktısı"
+  ]
+}

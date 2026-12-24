@@ -1,0 +1,1594 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gitar Koçu</title>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+  /* Tasarim "A · Sahne agirlikli": sicak koyu zemin, kehribar vurgu, dar buyuk basliklar.
+     Yazi tipleri: internet varsa Barlow, yoksa Windows'un kendi Bahnschrift / Segoe UI'si. */
+  :root {
+    --bg: #14110d; --panel: #1b1611; --panel2: #2a2219; --line: #2c251d; --line2: #5a4d3c; --koyu: #100e0b;
+    --text: #f3ead9; --dim: #b8aa90; --soluk: #a89b85; --accent: #f2a33a; --accent-yazi: #1a1205;
+    --good: #4cc38a; --warn: #e8c547; --bad: #e5534b; --blue: #6fb3e0;
+    --govde: Barlow, "Segoe UI", system-ui, sans-serif;
+    --baslik: "Barlow Condensed", Bahnschrift, "Arial Narrow", sans-serif;
+    --mono: Consolas, "Cascadia Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; color: var(--text); font: 15px/1.45 var(--govde);
+         background: radial-gradient(1000px 560px at 46% -10%, #3a2a17 0%, #17130f 58%, #0f0d0b 100%) fixed, var(--bg); }
+  .baslik-yazi, h1, h2, .zaman, .nota-buyuk, .bpm-buyuk, .skor-buyuk { font-family: var(--baslik); font-stretch: condensed; }
+  .mono { font-family: var(--mono); font-size: 12.5px; color: var(--dim); }
+
+  /* Sol ray */
+  nav { flex: 0 0 196px; height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 20px 14px 14px;
+        border-right: 1px solid var(--line); background: rgba(16,14,11,.55); }
+  .marka { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .marka img { width: 46px; height: 46px; border-radius: 10px; display: block; }
+  .marka span { font-family: var(--baslik); font-stretch: condensed; font-weight: 700; font-size: 24px; letter-spacing: 1.5px; line-height: 1; }
+  nav button { background: none; border: none; color: #cbbfa9; padding: 11px 14px; font: inherit; font-size: 15px; text-align: left;
+               cursor: pointer; border-radius: 8px; }
+  nav button:hover { background: var(--panel2); }
+  nav button.secili { background: var(--accent); color: var(--accent-yazi); font-weight: 600; }
+  nav button:focus-visible, button.btn:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .ray-ayrac { height: 1px; background: var(--line); margin: 8px 4px; }
+  .ray-durum { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 7px; }
+  .durum-nokta { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); display: inline-block; }
+  .durum-nokta.acik { background: var(--good); }
+  .metre { position: relative; width: 100%; height: 10px; background: #0b0a08; border-radius: 5px; overflow: hidden; }
+  .metre .dolu { position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+                 background: linear-gradient(90deg, var(--good) 0 70%, var(--warn) 70% 88%, var(--bad) 88%); }
+  .metre .tepe { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; left: 0; }
+  .kucuk { font-size: 12.5px; color: var(--dim); }
+  .rozet { padding: 2px 8px; border-radius: 10px; font-size: 11px; letter-spacing: 1px; background: var(--panel2); color: #6b6153; align-self: flex-start; }
+  .rozet.kirmizi { background: var(--bad); color: #fff; }
+
+  main { flex: 1; min-width: 0; height: 100%; overflow-y: auto; padding: 22px 26px 40px; }
+  section { display: none; } section.secili { display: block; }
+  section:not(#s-tab) { max-width: 1020px; }
+  .sayfa-baslik { margin: 0 0 16px; font-weight: 700; font-size: 44px; line-height: 1; letter-spacing: 1px; text-transform: uppercase; }
+  .kart { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; }
+  .kart h2, .yan-blok h2 { margin: 0 0 10px; font-size: 20px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
+  .satir { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  label { color: var(--dim); min-width: 120px; }
+  select, input[type=number], input[type=text] { background: var(--panel2); color: var(--text); border: 1px solid var(--line2);
+                               border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 14px; min-width: 120px; }
+  select.genis { min-width: 360px; max-width: 100%; }
+  input[type=range] { width: 260px; max-width: 100%; accent-color: var(--accent); }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+  button.btn { background: transparent; color: var(--text); border: 1px solid var(--line2); border-radius: 8px;
+               padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  button.btn:hover { border-color: var(--accent); }
+  button.btn.ana { background: var(--accent); color: var(--accent-yazi); border-color: var(--accent); font-weight: 600; }
+  button.btn.secili { border-color: var(--accent); color: var(--accent); }
+  button.btn:disabled { opacity: .45; cursor: default; }
+  button.btn.kucuk-btn { padding: 6px 10px; font-size: 13px; }
+  button.btn.m-acik { background: var(--accent); border-color: var(--accent); color: var(--accent-yazi); }
+  button.btn.s-acik { background: var(--warn); border-color: var(--warn); color: #221c05; }
+  button.btn.kayitta { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .ipucu { background: #211b14; border: 1px solid var(--line); padding: 10px 14px; border-radius: 8px; color: #dccfb8; font-size: 14px; }
+  .ipucu.uyari { border-color: #6b5a22; background: #261f12; }
+  .hata-kutu { background: #3a1f1c; border: 1px solid #7a2f29; padding: 10px 14px; border-radius: 8px; display: none; white-space: pre-wrap; }
+  .deger { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+  .gizli { display: none !important; }
+  kbd { background: var(--panel2); border: 1px solid var(--line2); border-radius: 4px; padding: 0 5px; font-size: 12px; font-family: var(--mono); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  th { color: var(--dim); font-weight: 500; font-size: 13px; }
+  .iyi { color: var(--good); } .orta { color: var(--warn); } .kotu { color: var(--bad); }
+  .dinliyor { color: var(--accent); animation: nabiz 1s infinite; }
+  @keyframes nabiz { 50% { opacity: .4; } }
+  @media (prefers-reduced-motion: reduce) { .dinliyor { animation: none; } }
+
+  /* Akort */
+  .akort-ekran { text-align: center; padding: 18px 10px; }
+  .nota-buyuk { font-size: 150px; font-weight: 700; line-height: .95; }
+  .nota-buyuk sub { font-size: 44px; color: var(--dim); font-weight: 500; }
+  .nota-tr { font-size: 22px; color: var(--dim); margin-top: 4px; }
+  .ibre-alan { position: relative; height: 70px; max-width: 640px; margin: 22px auto 6px; }
+  .ibre-cizgi { position: absolute; top: 34px; left: 0; right: 0; height: 2px; background: var(--line2); }
+  .ibre-yesil { position: absolute; top: 22px; height: 26px; left: 45%; width: 10%; background: rgba(76,195,138,.18); border-radius: 4px; }
+  .ibre-isaret { position: absolute; top: 26px; width: 1px; height: 18px; background: var(--dim); }
+  .ibre-yazi { position: absolute; top: 50px; transform: translateX(-50%); font-size: 12px; color: var(--dim); }
+  .ibre { position: absolute; top: 6px; width: 6px; height: 58px; margin-left: -3px; border-radius: 3px;
+          background: var(--dim); left: 50%; transition: left .08s linear, background .1s; }
+  .cent-yazi { font-size: 26px; font-variant-numeric: tabular-nums; }
+  .teller { display: flex; gap: 8px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .tel-kutu { background: var(--panel2); border: 1px solid var(--line2); border-radius: 8px; padding: 8px 12px; min-width: 76px; text-align: center; }
+  .tel-kutu.aktif { border-color: var(--accent); }
+  .tel-kutu.tamam { border-color: var(--good); }
+  .tel-kutu b { display: block; font-size: 18px; }
+  .adim { font-size: 18px; margin: 10px 0; }
+
+  /* Metronom */
+  .bpm-buyuk { font-size: 120px; font-weight: 700; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+  .vuruslar { display: flex; gap: 12px; justify-content: center; margin: 14px 0; }
+  .vurus { width: 30px; height: 30px; border-radius: 50%; background: var(--panel2); border: 2px solid var(--line2); }
+  .vurus.yanik { background: var(--blue); border-color: var(--blue); }
+  .vurus.yanik.ilk { background: var(--accent); border-color: var(--accent); }
+
+  /* Sarkilar */
+  .sarki-satir td { vertical-align: middle; }
+  .ilerleme { width: 160px; height: 8px; background: #0b0a08; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .ilerleme div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .zaman { font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 600; line-height: 1; }
+
+  /* Cal ekrani */
+  .cal { display: flex; gap: 22px; align-items: flex-start; }
+  .cal-ana { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .cal-ana > #tb-icerik { display: flex; flex-direction: column; gap: 12px; }
+  .cal-yan { flex: 0 0 268px; display: flex; flex-direction: column; gap: 14px; }
+  .yan-blok { background: rgba(16,14,11,.6); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .yan-blok .satir { margin: 6px 0; }
+  .yan-blok select { min-width: 0; width: 100%; }
+  .cal-bas { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px; }
+  .cal-bas .ad { flex: 1 1 320px; min-width: 0; }
+  .sanatci { font-size: 13px; letter-spacing: 3px; color: var(--dim); min-height: 18px; }
+  #tb-baslik { margin: 0; font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: 1px; overflow-wrap: anywhere; }
+  .cal-kontrol { display: flex; align-items: center; gap: 14px; }
+  button.btn.oynat { min-width: 132px; min-height: 56px; border-radius: 28px; font-size: 17px; }
+  .dalga-kap { position: relative; user-select: none; }
+  #o-dalga { width: 100%; height: 64px; display: block; background: var(--koyu); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+  #tb-tab { width: 100%; height: 208px; display: block; border-radius: 10px; border: 1px solid var(--line); }
+  #tb-harita { width: 100%; height: 30px; display: block; border-radius: 6px; background: var(--koyu); border: 1px solid var(--line); cursor: pointer; }
+  .cal-alt { display: flex; flex-wrap: wrap; gap: 14px; }
+  .cal-alt .kart { margin: 0; }
+  .cal-alt .simdi { flex: 2 1 420px; min-width: 0; }
+  .cal-alt .skor { flex: 1 1 250px; display: flex; flex-direction: column; gap: 8px; }
+  #tb-sap { width: 100%; height: 170px; display: block; border-radius: 8px; background: var(--koyu); }
+  #tb-akor { width: 100%; height: 138px; display: block; border-radius: 8px; margin-top: 10px; background: var(--koyu); }
+  .skor-buyuk { font-weight: 700; font-size: 72px; line-height: .9; color: var(--accent); min-height: 64px; }
+  .skor-ust { display: flex; align-items: baseline; gap: 12px; }
+  #tb-geri-bildirim { font-size: 17px; font-weight: 600; min-height: 24px; }
+  .renk-kutu { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 10px; }
+  .mikser-satir { display: grid; grid-template-columns: 1fr auto 40px 40px; gap: 4px 6px; align-items: center; padding: 7px 0; border-top: 1px solid #241e17; }
+  .mikser-satir .ad { font-size: 14px; }
+  .mikser-satir .ad small { color: var(--soluk); display: block; font-size: 11.5px; }
+  .mikser-satir input[type=range] { grid-row: 2; grid-column: 1 / -1; width: 100%; height: 16px; }
+  .mikser-satir .deger { min-width: 40px; font-size: 12.5px; color: var(--dim); }
+  .mikser-satir button.btn { padding: 0; width: 40px; height: 36px; font-weight: 600; }
+  @media (max-height: 760px) { nav { padding-top: 14px; gap: 2px; } nav button { padding: 9px 14px; } .marka { margin-bottom: 10px; } .sayfa-baslik { font-size: 34px; } }
+  @media (max-width: 1080px) { .cal { flex-direction: column; } .cal-yan { flex: none; width: 100%; position: static; } }
+  @media (max-width: 720px) { body { flex-direction: column; } nav { flex: none; height: auto; flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--line); }
+    .ray-durum { display: none; } .onizleme { position: static !important; transform: none !important; border-radius: 0 !important; text-align: center; padding: 6px 10px !important; } main { height: auto; overflow: visible; padding: 16px; } }
+
+  /* Alistirma */
+  .plan-serit { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: #2b2012; border: 1px solid #6b4a1c; border-radius: 12px; padding: 10px 16px; margin-bottom: 14px; }
+  .plan-serit .sure { font-family: var(--baslik); font-stretch: condensed; font-size: 28px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; min-width: 62px; }
+  .plan-serit .metin { flex: 1 1 260px; min-width: 0; }
+  .plan-adim { display: grid; grid-template-columns: 26px 1fr auto auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .plan-adim .no { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; font-size: 13px; color: var(--dim); }
+  .plan-adim.bitti .no { background: var(--good); border-color: var(--good); color: #0c2418; }
+  .plan-adim.bitti .ad { color: var(--dim); }
+  .al-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .al-kart { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .al-kart h3 { margin: 0; font-size: 17px; font-weight: 600; }
+  .al-kart select { min-width: 0; width: 100%; font-size: 13.5px; }
+  .al-kart .tempo { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+  .al-kart .tempo input { min-width: 0; width: 66px; }
+  .al-bolum { margin: 22px 0 10px; font-size: 20px; font-weight: 600; font-family: var(--baslik); font-stretch: condensed; letter-spacing: 1px; }
+  .al-bolum:first-of-type { margin-top: 6px; }
+
+  /* Ilerleme */
+  .ist-kutu { background: var(--panel2); border-radius: 10px; padding: 12px 18px; min-width: 150px; }
+  .ist-kutu b { font-family: var(--baslik); font-stretch: condensed; font-size: 40px; line-height: 1.05; display: block; font-variant-numeric: tabular-nums; }
+  .gun-cubuklar { display: flex; gap: 6px; align-items: flex-end; height: 110px; margin-top: 14px; }
+  .gun-cubuk { flex: 1; text-align: center; font-size: 11px; color: var(--dim); display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+  .gun-cubuk div { background: #8a7a62; border-radius: 3px 3px 0 0; min-height: 2px; }
+  .gun-cubuk.bugun div { background: var(--accent); }
+  .mini { display: inline-flex; gap: 2px; align-items: flex-end; height: 26px; vertical-align: middle; }
+  .mini i { width: 5px; border-radius: 1px; background: var(--good); display: inline-block; }
+  .mini i.bolum { background: var(--blue); } .mini i.bekleme { background: #6b6153; }
+  .onizleme { display: none; position: fixed; left: 50%; top: 0; transform: translateX(-50%); z-index: 5; background: var(--warn); color: #221c05; border-radius: 0 0 6px 6px; padding: 2px 10px; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="onizleme" id="onizleme">ÖNİZLEME: Python bağlı değil, değerler sahte.</div>
+<nav>
+  <div class="marka"><img src="logo.png" alt="" onerror="this.onerror=null;this.src='logo_varsayilan.png'"><span>GİTAR<br>KOÇU</span></div>
+  <button data-sekme="tab" class="secili">Çal</button>
+  <button data-sekme="sarki">Şarkılar</button>
+  <button data-sekme="alistirma">Alıştırma</button>
+  <button data-sekme="akort">Akort</button>
+  <button data-sekme="amfi">Amfi</button>
+  <button data-sekme="metro">Metronom</button>
+  <button data-sekme="ilerleme">İlerleme</button>
+  <div class="ray-ayrac"></div>
+  <button data-sekme="inton">İntonasyon</button>
+  <button data-sekme="ses">Ses kartı</button>
+  <div class="ray-durum">
+    <span><span class="durum-nokta" id="h-nokta"></span> <span id="h-durum" class="kucuk">Ses kapalı</span></span>
+    <div class="metre" title="Giriş seviyesi"><div class="dolu" id="h-metre"></div><div class="tepe" id="h-tepe"></div></div>
+    <span class="rozet" id="h-kirpma">KIRPMA</span>
+    <span class="mono" id="h-nota">–</span>
+    <span class="mono" id="h-gecikme"></span>
+    <span class="mono" id="h-surum"></span>
+  </div>
+</nav>
+<main>
+<div class="plan-serit gizli" id="gn-serit">
+  <div class="metin"><b id="gn-ad"></b><div class="kucuk" id="gn-notlar"></div></div>
+  <button class="btn ana kucuk-btn" id="gn-kur">Güncelle</button>
+  <button class="btn kucuk-btn" id="gn-sonra">Sonra</button>
+</div>
+<div class="plan-serit gizli" id="pl-serit">
+  <span class="sure" id="pl-sure">0:00</span>
+  <div class="metin"><b id="pl-ad"></b><div class="kucuk" id="pl-aciklama"></div></div>
+  <button class="btn kucuk-btn" id="pl-sonraki">Sonraki adım</button>
+  <button class="btn kucuk-btn" id="pl-bitir">Çalışmayı bitir</button>
+</div>
+
+<!-- ============ CAL (tab + puanlama + parcalar) ============ -->
+<section id="s-tab" class="secili">
+ <div class="cal">
+  <div class="cal-ana">
+    <div id="tb-bos" class="kart">
+      <h2 id="tb-bos-baslik">Henüz açık şarkı yok</h2>
+      <div class="satir"><span class="kucuk" id="tb-bos-metin">Şarkılar ekranından hazır bir şarkıyı aç; tab ve parçalar burada görünür.</span>
+        <button class="btn ana" onclick="sekmeAc('sarki')">Şarkılara git</button></div>
+    </div>
+    <div id="tb-icerik" class="gizli">
+      <div class="cal-bas">
+        <div class="ad">
+          <div class="sanatci" id="tb-sanatci"></div>
+          <h1 id="tb-baslik">Tab</h1>
+        </div>
+        <div class="cal-kontrol">
+          <button class="btn ana oynat" id="tb-oynat" title="Boşluk">▶ Oynat</button>
+          <div>
+            <div class="zaman" id="tb-zaman">0:00.0</div>
+            <div class="mono" id="tb-meta">&nbsp;</div>
+          </div>
+        </div>
+      </div>
+      <div class="satir" style="margin:0">
+        <button class="btn kucuk-btn" id="tb-basa" title="Başa / döngü başına (Home)">Başa</button>
+        <span id="tb-hizlar"></span>
+        <button class="btn kucuk-btn" id="tb-a" title="A tuşu">A</button>
+        <button class="btn kucuk-btn" id="tb-b" title="B tuşu">B</button>
+        <button class="btn kucuk-btn" id="tb-dongu" title="L tuşu">⟳ Döngü</button>
+        <button class="btn kucuk-btn" id="tb-gitarsiz" title="Şarkıdaki gitarı sustur, üstüne sen çal">Gitarsız</button>
+        <button class="btn kucuk-btn" id="tb-tabses" title="Tabdaki notaları seslendir: doğru çıkmış mı kulakla kontrol et">Tab sesi</button>
+        <span title="Şarkıyı yarım ses kaydırır (davul hariç). Örneğin şarkı yarım ton aşağı akortla çalınmışsa +1 yap, gitarını standart akortta bırak." style="white-space:nowrap">
+          <button class="btn kucuk-btn" id="tb-ton-eksi" aria-label="Tonu yarım ses düşür">−</button>
+          <button class="btn kucuk-btn" id="tb-ton">Ton 0</button>
+          <button class="btn kucuk-btn" id="tb-ton-arti" aria-label="Tonu yarım ses yükselt">+</button></span>
+        <button class="btn kucuk-btn" id="tb-sayim" title="Oynat'a basınca şarkı temposunda 1-2-3-4 sayar, sonra başlar">Sayım</button>
+      </div>
+      <div class="dalga-kap" title="Tıkla: o noktaya git. Sürükle: döngü bölgesi seç."><canvas id="o-dalga"></canvas></div>
+      <div class="hata-kutu" id="tb-ses-uyari" style="white-space:normal"><b>Ses kapalı, bu yüzden şarkı ilerlemiyor ve ses gelmiyor.</b>
+        <span id="tb-ses-hata"></span>
+        <div class="satir" style="margin:8px 0 0"><button class="btn ana kucuk-btn" id="tb-ses-baslat">Sesi başlat</button>
+        <button class="btn kucuk-btn" onclick="sekmeAc('ses')">Ses kartı ayarları</button></div></div>
+      <div class="ipucu"><div id="tb-durum"></div><div id="tb-ton-bilgi"></div></div>
+      <canvas id="tb-tab"></canvas>
+      <canvas id="tb-harita" title="Hata haritası: tıkla = o yere git"></canvas>
+      <div class="kucuk" id="tb-sorun"></div>
+      <div class="cal-alt">
+        <div class="kart simdi">
+          <h2>Şimdi çal</h2>
+          <canvas id="tb-sap"></canvas>
+          <canvas id="tb-akor" class="gizli" title="Akor şeması: soldaki tel kalın Mi"></canvas>
+        </div>
+        <div class="kart skor">
+          <h2>Skor</h2>
+          <div class="skor-ust"><div class="skor-buyuk" id="tb-skor">–</div><div class="kucuk" id="tb-skor-alt">Puanlama kapalı</div></div>
+          <div id="tb-geri-bildirim"></div>
+          <div><button class="btn kucuk-btn gizli" id="tb-atla" title="N tuşu. Tabdaki nota yanlış olabilir: çalmadan sonrakine geç.">Bu notayı geç (N)</button></div>
+          <div class="kucuk" id="tb-duydum">&nbsp;</div>
+          <div class="mono" id="tb-dokum"></div>
+          <div class="kucuk" id="tb-eniyi"></div>
+          <b class="iyi" id="tb-pratik"></b>
+        </div>
+      </div>
+      <div class="satir kucuk" style="margin:0">
+        Yakınlık <input type="range" id="tb-zoom" min="40" max="600" value="150" style="width:150px">
+        <span><span class="renk-kutu" style="background:#5a4d3c"></span>otomatik
+        <span class="renk-kutu" style="background:#8a6a2e"></span>emin değil (puana katılmaz)
+        <span class="renk-kutu" style="background:#3f6f8f"></span>elle girilen
+        <span class="renk-kutu" style="background:#f2a33a"></span>şu an çalan
+        <span class="renk-kutu" style="background:#4cc38a"></span>doğru
+        <span class="renk-kutu" style="background:#e5534b"></span>yanlış
+        <span class="renk-kutu" style="border:2px solid #6fb3e0;background:none"></span>senin çaldığın</span>
+      </div>
+      <p class="kucuk" style="margin:0">Tabı fareyle <b>sürükle</b> ya da tekerlekle kaydır. <kbd>Ctrl</kbd>+tekerlek: yakınlaştır. Rakam = perde numarası, üst satır ince Mi teli.
+        Sapta turuncu noktalar sıradaki notayı gösterir; doğru notayı çalarsan nokta <b style="color:var(--good)">yeşile</b> döner.
+        Kısayollar: <kbd>Boşluk</kbd> oynat/duraklat, <kbd>A</kbd><kbd>B</kbd> döngü noktaları, <kbd>L</kbd> döngü, <kbd>P</kbd> puanlama, <kbd>N</kbd> bekleme modunda notayı geç, <kbd>Home</kbd> başa.</p>
+    </div>
+    <div class="kart gizli" id="tb-arac">
+      <h2>Düzenleme</h2>
+      <div class="satir">
+        <button class="btn" id="tb-duzenle" title="E tuşu">Düzenle</button>
+        <span class="kucuk">Izgara</span> <select id="tb-izgara" style="min-width:110px"></select>
+        <button class="btn kucuk-btn" id="tb-geri" title="Ctrl+Z">↶ Geri al</button>
+        <button class="btn kucuk-btn" id="tb-ileri" title="Ctrl+Y">↷ İleri al</button>
+        <button class="btn kucuk-btn" id="tb-ab-sil">A-B arasını sil</button>
+        <button class="btn kucuk-btn" id="tb-hizala" title="Seçili notaları (seçim yoksa hepsini) ızgaraya oturtur">Vuruşlara hizala</button>
+        <button class="btn kucuk-btn" id="tb-yerlesim" title="Tel/perde seçimini yeniden hesaplar; elle taşıdıkların korunur">Yerleşimi yeniden hesapla</button>
+        <button class="btn kucuk-btn" id="tb-oto">Otomatik haline dön</button>
+        <button class="btn kucuk-btn gizli" id="tb-bos-olustur">Boş tab aç (elle gir)</button>
+      </div>
+      <div class="satir" id="tb-teknik">
+        <span class="kucuk">Seçili notaya teknik</span>
+        <button class="btn kucuk-btn" data-tk="h" title="Çekiç (hammer-on): pena vurmadan, parmağı vurarak">Çekiç (H)</button>
+        <button class="btn kucuk-btn" data-tk="p" title="Çekme (pull-off): parmağı çekerek">Çekme (P)</button>
+        <button class="btn kucuk-btn" data-tk="s" title="Aynı teldeki sonraki notaya kaydır (slide)">Kaydır (S)</button>
+        <button class="btn kucuk-btn" data-tk="b" title="Teli it: tam ses, tekrar bas: yarım ses, tekrar bas: kapat">Bend (B)</button>
+        <button class="btn kucuk-btn" data-tk="v" title="Vibrato">Vibrato (V)</button>
+        <button class="btn kucuk-btn" data-tk="m" title="Palm mute: sağ elin yanıyla köprüde sustur">Palm mute (M)</button>
+        <button class="btn kucuk-btn" data-tk="r" title="Doğal armonik">Armonik (R)</button>
+      </div>
+      <div class="satir">
+        <span class="kucuk">Tempo</span> <b id="tb-bpm">–</b> <span class="kucuk">BPM</span>
+        <button class="btn kucuk-btn" id="tb-yari" title="Vuruş çizgileri fazla sıksa">÷2</button>
+        <button class="btn kucuk-btn" id="tb-cift" title="Vuruş çizgileri fazla seyrekse">×2</button>
+        <button class="btn kucuk-btn" id="tb-olcubas" title="Ölçü numaraları kaymışsa: ölçünün ilk vuruşuna gelip buna bas">Ölçü başı = şu an</button>
+        <span class="kucuk">Ölçü</span> <select id="tb-olcu" style="min-width:70px"><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select>
+        <span class="kucuk">Akort</span> <select id="tb-akort" style="min-width:200px"></select>
+      </div>
+      <div class="satir">
+        <button class="btn kucuk-btn" id="tb-ice" title="Guitar Pro (.gp3 .gp4 .gp5 .gp) ya da MusicXML (.musicxml .xml .mxl)">Hazır tab içe aktar</button>
+        <span class="kucuk">Guitar Pro ya da MusicXML dosyası. Otomatik çıkan tab yerine doğru tabı kullanmak için.</span>
+        <button class="btn kucuk-btn" id="tb-pdf" title="Döngü açıksa yalnızca A-B arası yazılır">PDF olarak kaydet</button>
+      </div>
+      <div class="ipucu gizli" id="tb-ice-parcalar"></div>
+      <div class="satir gizli" id="tb-hiza">
+        <span class="kucuk">Tabı şarkıya hizala</span>
+        <button class="btn kucuk-btn" id="tb-hiza-oto" title="Tab notalarını şarkıdan otomatik çıkarılan notalarla karşılaştırıp başlangıcı bulur">Otomatik</button>
+        <button class="btn kucuk-btn" id="tb-hiza-simdi" title="Şarkıda gitarın ilk notasının çaldığı ana gel, sonra buna bas">İlk nota = şu an</button>
+        <button class="btn kucuk-btn" data-kaydir="-1">◀ 1 vuruş</button><button class="btn kucuk-btn" data-kaydir="-0.5">◀ ½</button>
+        <button class="btn kucuk-btn" data-kaydir="0.5">½ ▶</button><button class="btn kucuk-btn" data-kaydir="1">1 vuruş ▶</button>
+        <span class="kucuk">Tab temposu</span>
+        <button class="btn kucuk-btn" data-oran="2" title="Tab, vuruş çizgilerine göre iki kat hızlı akıyorsa">yavaşlat</button>
+        <button class="btn kucuk-btn" data-oran="0.5" title="Tab, vuruş çizgilerine göre yarı hızda akıyorsa">hızlandır</button>
+        <span class="kucuk" id="tb-hiza-bilgi"></span>
+      </div>
+      <div class="satir">
+        <span class="kucuk">Kaynak</span> <select id="tb-kaynak" style="min-width:110px"></select>
+        <span class="kucuk">Hassasiyet</span> <select id="tb-hassas" style="min-width:150px">
+          <option value="dusuk">Düşük (az ama emin)</option><option value="orta">Orta</option><option value="yuksek">Yüksek (çok nota)</option></select>
+        <button class="btn kucuk-btn" id="tb-cikar">Notaları yeniden çıkar</button>
+        <span class="kucuk orta" id="tb-mesaj"></span>
+      </div>
+      <div class="ipucu"><b>Düzenleme açıkken:</b> boş yere tıkla = nota ekle, sonra perde numarasını yaz (ör. <kbd>1</kbd><kbd>2</kbd> = 12. perde).
+        Notaya tıkla = seç (<kbd>Ctrl</kbd> ile çoklu). Sürükle = zamanını / telini değiştir.
+        <kbd>↑</kbd><kbd>↓</kbd> aynı notayı başka tele taşır, <kbd>←</kbd><kbd>→</kbd> zamanda kaydırır, <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> uzunluk,
+        <kbd>+</kbd><kbd>−</kbd> perdeyi bir değiştirir, <kbd>Delete</kbd> siler. Değişiklikler kendiliğinden kaydedilir.
+        Otomatik çıkarma kusursuz değildir: "Tab sesi"ni açıp şarkıyla birlikte dinleyerek yanlışları bulabilirsin.</div>
+    </div>
+  </div>
+  <aside class="cal-yan">
+    <div class="yan-blok">
+      <h2>Puanlama</h2>
+      <div class="satir"><button class="btn" id="tb-puan" style="width:100%" title="Çaldıklarını tabla karşılaştırır (P tuşu)">Puanlama</button></div>
+      <div class="satir"><select id="tb-mod"><option value="akis">Şarkı akar (zamanlama ölçülür)</option><option value="bekleme">Bekleme modu (doğru notayı bekler)</option></select></div>
+      <div class="satir"><select id="tb-zorluk"><option value="kolay">Kolay</option><option value="normal">Normal</option><option value="siki">Sıkı</option></select></div>
+      <div class="kucuk orta gizli" id="tb-kalibre"><span id="tb-kalibre-metin"></span>
+        <button class="btn kucuk-btn" style="margin-top:6px" onclick="sekmeAc('ses')">Kalibrasyona git</button></div>
+    </div>
+    <div class="yan-blok gizli" id="x-kart">
+      <h2>Parçalar</h2>
+      <div class="satir">
+        <button class="btn kucuk-btn" id="x-gitarsiz" title="Şarkıdaki gitarı sustur, üstüne sen çal">Gitarsız</button>
+        <button class="btn kucuk-btn" id="x-sadece-gitar" title="Sadece gitarı dinle, öğren">Sadece gitar</button>
+        <button class="btn kucuk-btn" id="x-hepsi">Hepsi</button>
+      </div>
+      <div id="x-satirlar"></div>
+      <div class="satir" style="border-top:1px solid #241e17;padding-top:8px"><label>Şarkı sesi</label><span class="deger" id="x-ana-d"></span>
+        <input type="range" id="x-ana" min="0" max="1.5" step="0.01"></div>
+      <p class="kucuk" style="margin:6px 0 0"><b>M</b> = sessize al, <b>S</b> = sadece bunu çal. İki gitar varsa ikisi de "Gitar" parçasına düşer.</p>
+    </div>
+    <div class="yan-blok">
+      <h2>Çalışma</h2>
+      <div class="satir"><button class="btn kucuk-btn" id="tb-otohiz" title="Döngüde bir turu %90 ve üstü çalarsan hız %5 artar (Puanlama açık, 'Şarkı akar' modunda)">Otomatik hızlan</button>
+        <span class="kucuk">hedef</span>
+        <select id="tb-hedef" style="width:auto;min-width:72px"><option value="0.75">%75</option><option value="0.9">%90</option><option value="1" selected>%100</option></select></div>
+      <div class="satir"><button class="btn kucuk-btn" id="tb-kayit" style="width:100%" title="Kulaklıktan duyduğunu (gitarın + şarkı) kaydeder. En fazla 10 dakika.">● Kendini kaydet</button></div>
+    </div>
+  </aside>
+ </div>
+</section>
+
+<!-- ============ SARKILAR ============ -->
+<section id="s-sarki">
+  <h1 class="sayfa-baslik">Şarkılar</h1>
+  <div class="kart">
+    <h2>Şarkı kütüphanesi</h2>
+    <div class="satir">
+      <button class="btn ana" id="k-ekle">+ Şarkı ekle (parçalara ayır)</button>
+      <button class="btn" id="k-ekle-duz">+ Ayırmadan ekle</button>
+    </div>
+    <div class="ipucu">Şarkı 6 parçaya ayrılır: davul, bas, vokal, gitar, piyano, diğer. Ekran kartında 4 dakikalık bir şarkı
+      genelde 1-2 dakika sürer. İlk seferde ayırma modeli internetten indirilir. Ayırma sürerken uygulamayı kullanmaya devam edebilirsin.
+      MP3, M4A, WAV, FLAC, OGG desteklenir. Hazır olan şarkıyı "Aç" ile açınca Çal ekranına geçilir.</div>
+    <div class="hata-kutu" id="k-hata"></div>
+    <table style="margin-top:10px"><thead><tr><th>Şarkı</th><th>Durum</th><th>Süre</th><th></th></tr></thead>
+      <tbody id="k-liste"><tr><td colspan="4" class="kucuk">Henüz şarkı yok.</td></tr></tbody></table>
+  </div>
+  <div class="kart" id="o-kart">
+    <h2 id="o-baslik" style="text-transform:none;letter-spacing:.5px">Oynatıcı</h2>
+    <div id="o-bos" class="kucuk">Yukarıdaki listeden hazır bir şarkıyı aç.</div>
+    <div id="o-icerik" class="gizli">
+      <div class="satir">
+        <button class="btn" id="o-basa" title="Başa (Home)">Başa</button>
+        <button class="btn" id="o-geri" title="5 sn geri (←)">−5 sn</button>
+        <button class="btn ana" id="o-oynat" title="Oynat / duraklat (Boşluk)">▶ Oynat</button>
+        <button class="btn" id="o-ileri" title="5 sn ileri (→)">+5 sn</button>
+        <span class="zaman" id="o-zaman">0:00.0 / 0:00</span>
+        <button class="btn" onclick="sekmeAc('tab')">Çal ekranına geç</button>
+        <span class="kucuk" id="o-yukleniyor"></span>
+      </div>
+      <div class="satir"><label>Hız</label>
+        <span id="o-hizlar"></span>
+        <input type="range" id="o-hiz" min="40" max="125" step="1" value="100" style="width:180px"><span class="deger" id="o-hiz-d">%100</span>
+      </div>
+      <div class="satir"><label>A-B döngüsü</label>
+        <button class="btn" id="o-a" title="A noktası = şu an (A tuşu)">A = şu an</button>
+        <button class="btn" id="o-b" title="B noktası = şu an (B tuşu)">B = şu an</button>
+        <button class="btn" id="o-dongu" title="Döngüyü aç/kapat (L tuşu)">⟳ Döngü kapalı</button>
+        <button class="btn" id="o-dongu-sil">Temizle</button>
+        <span class="kucuk" id="o-dongu-d"></span>
+      </div>
+      <p class="kucuk">Hızı %1 adımlarla buradan ayarlarsın. Dalga formu, tab ve parçaların sesi Çal ekranında.
+        Kısayollar: <kbd>Boşluk</kbd> oynat/duraklat, <kbd>←</kbd><kbd>→</kbd> 5 sn, <kbd>A</kbd><kbd>B</kbd> döngü noktaları, <kbd>L</kbd> döngü aç/kapa, <kbd>Home</kbd> başa / döngü başına.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ALISTIRMA ============ -->
+<section id="s-alistirma">
+  <h1 class="sayfa-baslik">Alıştırma</h1>
+  <div class="kart">
+    <h2>Bugünkü çalışma</h2>
+    <div class="satir">
+      <select id="pl-dakika" style="min-width:110px"><option value="10">10 dakika</option><option value="15" selected>15 dakika</option><option value="20">20 dakika</option><option value="30">30 dakika</option></select>
+      <select id="pl-seviye" style="min-width:130px"><option value="1" selected>Başlangıç</option><option value="2">Orta</option><option value="3">İleri</option></select>
+      <button class="btn ana" id="pl-basla">▶ Çalışmaya başla</button>
+      <button class="btn kucuk-btn" id="pl-yenile">Yeniden hazırla</button>
+    </div>
+    <div id="pl-adimlar"></div>
+    <p class="kucuk" style="margin-bottom:0">Isınma, bir teknik, son çalıştığın şarkının zorlandığın ölçüleri ve baştan sona çalma. Zor yerler puanlama açıkken yaptığın hatalardan bulunur.
+      Süre yalnızca sen çalarken işler; adım bitince sonraki kendiliğinden hazırlanır, <kbd>Boşluk</kbd> ile başlatırsın.</p>
+  </div>
+  <div class="hata-kutu" id="al-hata" style="margin-bottom:14px"></div>
+  <div id="al-liste"></div>
+</section>
+
+<!-- ============ AKORT ============ -->
+<section id="s-akort">
+  <h1 class="sayfa-baslik">Akort</h1>
+  <div class="kart">
+    <div class="satir">
+      <label>Akort</label><select id="a-akort"></select>
+      <label style="min-width:auto">La (A4)</label><input type="number" id="a-a4" value="440" min="415" max="466" step="1" style="min-width:80px"> Hz
+    </div>
+    <div class="akort-ekran">
+      <div class="nota-buyuk" id="a-nota">–</div>
+      <div class="nota-tr" id="a-tr">Bir tel çal</div>
+      <div class="ibre-alan" id="a-ibre-alan">
+        <div class="ibre-yesil"></div><div class="ibre-cizgi"></div>
+        <div class="ibre" id="a-ibre"></div>
+      </div>
+      <div class="cent-yazi" id="a-cent">&nbsp;</div>
+      <div class="kucuk" id="a-frekans">&nbsp;</div>
+      <div class="kucuk" id="a-yon" style="font-size:16px;margin-top:6px">&nbsp;</div>
+      <div class="teller" id="a-teller"></div>
+    </div>
+    <div class="ipucu">Teli tek tek, normal güçte çal ve sesin sürmesine izin ver. İbre ortadaki yeşil alana
+      (±5 cent) girince tel akortludur. Kutular, hangi tele en yakın olduğunu gösterir.</div>
+  </div>
+</section>
+
+<!-- ============ INTONASYON ============ -->
+<section id="s-inton">
+  <h1 class="sayfa-baslik">İntonasyon</h1>
+  <div class="kart">
+    <h2>İntonasyon testi</h2>
+    <div class="ipucu">
+      Boş tel akortluyken 12. perdedeki notanın tam bir oktav yukarıda çıkması gerekir.
+      Çıkmıyorsa, doğru perdeye bassan bile uygulama (ve kulağın) notayı yanlış duyar.
+      Önce <b>Akort</b> ekranında gitarı akort et. Her tel için iki ölçüm yapılır.
+      12. perdeye <b>normal kuvvetle</b> bas, teli bükme, perdeye fazla bastırma.
+    </div>
+    <div class="satir" style="margin-top:14px"><label>Tel seç</label><span id="i-teller"></span></div>
+    <div class="adim" id="i-adim">Bir tel seç.</div>
+    <div class="satir">
+      <button class="btn ana" id="i-olc1" disabled>1) Boş teli ölç</button>
+      <button class="btn ana" id="i-olc2" disabled>2) 12. perdeyi ölç</button>
+      <span id="i-durum"></span>
+    </div>
+    <div id="i-sonuc" style="margin-top:10px"></div>
+  </div>
+  <div class="kart">
+    <h2>Tüm teller</h2>
+    <table><thead><tr><th>Tel</th><th>Boş tel</th><th>12. perde</th><th>Fark</th><th>Sonuç</th></tr></thead>
+      <tbody id="i-tablo"></tbody></table>
+    <p class="kucuk">Ayar vidasını (köprüdeki "eşik"/saddle vidası) küçük adımlarla, çeyrek tur kadar çevir.
+      Her ayardan sonra teli yeniden akort edip testi tekrarla. Emin değilsen bir gitar tamircisine
+      "intonasyon ayarı" yaptırmak ucuz ve hızlıdır.</p>
+  </div>
+</section>
+
+<!-- ============ AMFI ============ -->
+<section id="s-amfi">
+  <h1 class="sayfa-baslik">Amfi</h1>
+  <div class="kart">
+    <h2>Kulaklıkta duyduğun ses</h2>
+    <div class="satir"><label>Gitarı duy</label><input type="checkbox" id="m-dinle" checked>
+      <span class="kucuk">Kapatırsan yalnızca şarkı ve metronom duyulur.</span></div>
+    <div class="satir"><label>Ana ses</label><input type="range" id="m-ana" min="0" max="1" step="0.01" value="0.8"><span class="deger" id="m-ana-d"></span></div>
+    <div class="ipucu uyari">Not algılama her zaman gitarın <b>temiz</b> sesiyle yapılır. Amfi ayarları sadece duyduğunu değiştirir, algılamayı etkilemez.</div>
+  </div>
+  <div class="kart">
+    <h2>Hazır tonlar</h2>
+    <div class="satir" id="m-tonlar"></div>
+    <div class="satir"><input type="text" id="m-ton-ad" maxlength="40" placeholder="Tonuma ad ver" style="min-width:180px">
+      <button class="btn kucuk-btn" id="m-ton-kaydet">Şu anki ayarı kaydet</button> <span class="kucuk orta" id="m-ton-mesaj"></span></div>
+  </div>
+  <div class="kart">
+    <h2>Amfi</h2>
+    <div class="satir"><label>Amfi açık</label><input type="checkbox" id="m-acik" checked></div>
+    <div class="satir"><label>Mod</label>
+      <button class="btn" data-mod="temiz">Temiz</button>
+      <button class="btn" data-mod="crunch">Crunch</button>
+      <button class="btn" data-mod="distorsiyon">Distorsiyon</button>
+    </div>
+    <div class="satir"><label>Gain</label><input type="range" id="m-gain" min="0" max="1" step="0.01"><span class="deger" id="m-gain-d"></span></div>
+    <div class="satir"><label>Bas</label><input type="range" id="m-bas" min="-12" max="12" step="0.5"><span class="deger" id="m-bas-d"></span></div>
+    <div class="satir"><label>Orta</label><input type="range" id="m-orta" min="-12" max="12" step="0.5"><span class="deger" id="m-orta-d"></span></div>
+    <div class="satir"><label>Tiz</label><input type="range" id="m-tiz" min="-12" max="12" step="0.5"><span class="deger" id="m-tiz-d"></span></div>
+    <div class="satir"><label>Seviye</label><input type="range" id="m-seviye" min="0" max="1.5" step="0.01"><span class="deger" id="m-seviye-d"></span></div>
+    <div class="satir"><label>Kabin</label><select id="m-kabin" style="min-width:260px"></select>
+      <button class="btn kucuk-btn" id="m-kabin-ekle" title="İnternette ücretsiz bulunan kabin kayıtları (IR, .wav)">Kabin dosyası ekle</button></div>
+    <div class="satir"><label>Gürültü kapısı</label><input type="checkbox" id="m-kapi">
+      <input type="range" id="m-kapi-esik" min="-80" max="-30" step="1"><span class="deger" id="m-kapi-esik-d"></span>
+      <span class="kucuk">Çalmıyorken vızıltıyı keser. Notaların sonu kesiliyorsa eşiği düşür (sola).</span></div>
+  </div>
+  <div class="kart">
+    <h2>Efektler</h2>
+    <div class="satir"><label>Koro</label><input type="range" id="m-koro" min="0" max="1" step="0.01"><span class="deger" id="m-koro-d"></span></div>
+    <div class="satir"><label>Delay</label><input type="range" id="m-delay" min="0" max="1" step="0.01"><span class="deger" id="m-delay-d"></span></div>
+    <div class="satir"><label>Delay süresi</label><input type="range" id="m-delay-ms" min="60" max="1000" step="5"><span class="deger" id="m-delay-ms-d" style="min-width:64px"></span>
+      <button class="btn kucuk-btn" id="m-delay-tempo" title="Açık şarkının temposuna göre noktalı sekizlik">Şarkının temposuna uydur</button></div>
+    <div class="satir"><label>Delay tekrarı</label><input type="range" id="m-delay-tekrar" min="0" max="0.85" step="0.01"><span class="deger" id="m-delay-tekrar-d"></span></div>
+    <div class="satir"><label>Reverb</label><input type="range" id="m-yanki" min="0" max="1" step="0.01"><span class="deger" id="m-yanki-d"></span>
+      <select id="m-yanki-tur" style="min-width:110px"></select></div>
+  </div>
+</section>
+
+<!-- ============ METRONOM ============ -->
+<section id="s-metro">
+  <h1 class="sayfa-baslik">Metronom</h1>
+  <div class="kart">
+    <div class="bpm-buyuk"><span id="t-bpm-d">90</span> <span class="kucuk">BPM</span></div>
+    <div class="vuruslar" id="t-vuruslar"></div>
+    <div class="satir" style="justify-content:center">
+      <button class="btn" data-bpm="-5">−5</button><button class="btn" data-bpm="-1">−1</button>
+      <input type="range" id="t-bpm" min="30" max="250" step="1" value="90" style="width:340px">
+      <button class="btn" data-bpm="1">+1</button><button class="btn" data-bpm="5">+5</button>
+    </div>
+    <div class="satir" style="justify-content:center">
+      <button class="btn ana" id="t-ac">▶ Başlat</button>
+      <button class="btn" id="t-tap">Tempoya vur (TAP)</button>
+    </div>
+    <div class="satir orta gizli" id="t-uyari" style="justify-content:center">Ses kapalı olduğu için metronom duyulmaz.
+      <button class="btn kucuk-btn" onclick="sekmeAc('ses')">Ses kartına git</button></div>
+    <div class="satir"><label>Ölçü (vuruş)</label><select id="t-olcu">
+      <option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></div>
+    <div class="satir"><label>Ses</label><input type="range" id="t-ses" min="0" max="1" step="0.01" value="0.6"></div>
+    <div class="satir"><label>İlk vuruş vurgulu</label><input type="checkbox" id="t-vurgu" checked></div>
+    <div class="ipucu">Metronom, ses kartı başlatıldıysa çalışır (Ses kartı ekranı). TAP düğmesine
+      tempoda 4 kez tıklarsan BPM'i kendisi bulur.</div>
+  </div>
+</section>
+
+<!-- ============ ILERLEME ============ -->
+<section id="s-ilerleme">
+  <h1 class="sayfa-baslik">İlerleme</h1>
+  <div class="kart">
+    <h2>Çalışma süresi</h2>
+    <div class="satir">
+      <div class="ist-kutu"><span class="kucuk">Bugün</span><b id="is-bugun">–</b></div>
+      <div class="ist-kutu"><span class="kucuk">Son 7 gün</span><b id="is-hafta">–</b></div>
+      <div class="ist-kutu"><span class="kucuk">Toplam</span><b id="is-toplam">–</b></div>
+      <div class="ist-kutu"><span class="kucuk">Gün serisi</span><b id="is-seri">–</b></div>
+      <div class="ist-kutu"><span class="kucuk">Biten günlük çalışma</span><b id="is-plan">–</b></div>
+    </div>
+    <div class="gun-cubuklar" id="is-gunler"></div>
+    <p class="kucuk">Şarkı çalarken ya da gitar çalındığı algılanırken geçen süre sayılır.</p>
+  </div>
+  <div class="kart">
+    <h2>Şarkılar</h2>
+    <table><thead><tr><th>Şarkı</th><th>Deneme</th><th>Tüm şarkı en iyi</th><th>Gerçek hızda</th><th>Bölüm en iyi</th><th>En hızlı</th><th>Son denemeler</th><th>Son çalışma</th></tr></thead>
+      <tbody id="is-sarkilar"><tr><td colspan="8" class="kucuk">Henüz puanlı deneme yok. Çal ekranında Puanlama'yı açıp çal.</td></tr></tbody></table>
+    <p class="kucuk"><span class="mini"><i style="height:14px"></i></span> tüm şarkı &nbsp;
+      <span class="mini"><i class="bolum" style="height:14px"></i></span> bölüm / döngü &nbsp;
+      <span class="mini"><i class="bekleme" style="height:14px"></i></span> bekleme modu (en iyiye sayılmaz).
+      "Tüm şarkı": notaların en az %80'inin çalındığı denemeler. "En hızlı": %90 ve üstü çaldığın en yüksek tempo.</p>
+  </div>
+  <div class="kart">
+    <h2>Kayıtlarım</h2>
+    <div class="satir"><button class="btn kucuk-btn" id="is-klasor">Klasörü aç</button> <span class="kucuk" id="is-klasor-yol"></span></div>
+    <table><thead><tr><th>Kayıt</th><th>Tarih</th><th>Süre</th><th></th></tr></thead>
+      <tbody id="is-kayitlar"><tr><td colspan="4" class="kucuk">Henüz kayıt yok. Çal ekranında "Kendini kaydet"e bas.</td></tr></tbody></table>
+  </div>
+</section>
+
+<!-- ============ SES KARTI ============ -->
+<section id="s-ses">
+  <h1 class="sayfa-baslik">Ses kartı</h1>
+  <div class="kart">
+    <h2>Ses kartı bağlantısı</h2>
+    <div class="ipucu">
+      <b>MiniFuse 1 için:</b> Sürücü olarak <b>ASIO</b> seç, giriş ve çıkışta MiniFuse'u seç.
+      Kartın üstündeki <b>INST</b> düğmesi yanık olsun (gitar girişi).
+      Uygulamada gitarı kulaklıktan duyacağın için <b>MONITOR</b> (direkt dinleme) düğmesini <b>kapat</b>,
+      yoksa gitarı iki kez (temiz + efektli) duyarsın.
+    </div>
+    <div class="satir"><label>Sürücü</label><select id="c-surucu" class="genis"></select></div>
+    <div class="satir"><label>Giriş (gitar)</label><select id="c-giris" class="genis"></select></div>
+    <div class="satir"><label>Çıkış (kulaklık)</label><select id="c-cikis" class="genis"></select></div>
+    <div class="satir"><label>Giriş kanalı</label><select id="c-kanal"></select>
+      <span class="kucuk">MiniFuse 1'de tek giriş var: 1</span></div>
+    <div class="satir"><label>Örnek hızı</label>
+      <select id="c-sr"><option value="48000">48000 Hz</option><option value="44100">44100 Hz</option></select></div>
+    <div class="satir"><label>Tampon (blok)</label>
+      <select id="c-blok">
+        <option value="64">64 (en düşük gecikme)</option><option value="128">128</option>
+        <option value="256" selected>256 (önerilen)</option><option value="512">512</option><option value="1024">1024 (en güvenli)</option>
+      </select>
+      <span class="kucuk">Çıtırtı duyarsan büyüt, gecikme hissedersen küçült.</span></div>
+    <div class="satir" id="c-ozel-satir"><label>WASAPI özel mod</label>
+      <input type="checkbox" id="c-ozel"> <span class="kucuk">Sadece WASAPI için. Gecikmeyi düşürür, diğer programların sesi kesilir.</span></div>
+    <div class="satir">
+      <button class="btn ana" id="c-baslat">▶ Sesi Başlat</button>
+      <button class="btn" id="c-durdur">■ Durdur</button>
+      <button class="btn" id="c-yenile">↻ Cihazları yenile</button>
+    </div>
+    <div class="hata-kutu" id="c-hata"></div>
+  </div>
+  <div class="kart">
+    <h2>Gecikme kalibrasyonu</h2>
+    <div class="ipucu">Puanlamanın "erken / geç" kararını doğru vermesi için <b>bir kere</b> yap (ses kartı ya da tampon ayarı değişirse tekrarla).
+      8 tık sesi duyacaksın. Sol elinle telleri hafifçe sustur ve <b>her tıkla aynı anda</b> penayla tellere vur.</div>
+    <div class="satir"><button class="btn ana" id="kal-baslat">Kalibrasyonu başlat</button> <span id="kal-durum" class="kucuk"></span></div>
+    <div class="satir"><label>Gecikme</label><input type="number" id="kal-ms" min="-50" max="500" step="1" style="min-width:90px"> ms
+      <span class="kucuk">Puanlama hep "geç" diyorsa artır, hep "erken" diyorsa azalt.</span></div>
+  </div>
+  <div class="kart">
+    <h2>Durum</h2>
+    <table>
+      <tr><th>Sürücü / cihaz</th><td id="d-cihaz">–</td></tr>
+      <tr><th>Gecikme (giriş + çıkış)</th><td id="d-gecikme">–</td></tr>
+      <tr><th>İşlemci yükü (ses)</th><td id="d-cpu">–</td></tr>
+      <tr><th>Ses kopması (xrun)</th><td id="d-xrun">–</td></tr>
+      <tr><th>Giriş seviyesi</th><td id="d-seviye">–</td></tr>
+    </table>
+    <div class="ipucu uyari" id="d-oneri" style="margin-top:10px;display:none"></div>
+  </div>
+</section>
+</main>
+
+<script src="tab.js"></script>
+<script>
+// ---------------- Python baglantisi (yoksa onizleme modu) ----------------
+let api = null;
+const onizlemeApi = (() => {
+  let t0 = performance.now(), calisiyor = !!window.ONIZLEME, met = { acik: false, bpm: 90, olcu: 4 };
+  return {
+    baslangic: async () => ({ ok: true, ayar: {}, ...(window.ONIZLEME_VERI || {}).baslangic, akortlar: { standart: "Standart (E A D G B E)", yarim_asagi: "Yarım ton aşağı (Eb)", drop_d: "Drop D" },
+      akort_teller: { standart: [40,45,50,55,59,64], yarim_asagi: [39,44,49,54,58,63], drop_d: [38,45,50,55,59,64] } }),
+    cihazlar: async () => ({ ok: true, suruculer: [
+      { no: 0, ad: "ASIO", cihazlar: [{ no: 7, ad: "MiniFuse ASIO Driver", giris: 2, cikis: 2, sr: 48000 }], varsayilan_giris: 7, varsayilan_cikis: 7 },
+      { no: 1, ad: "Windows WASAPI", cihazlar: [{ no: 3, ad: "Giriş (MiniFuse 1)", giris: 1, cikis: 0 }, { no: 4, ad: "Hoparlör (MiniFuse 1)", giris: 0, cikis: 2 }], varsayilan_giris: 3, varsayilan_cikis: 4 }] }),
+    baslat: async () => { calisiyor = true; return { ok: true }; },
+    durdur: async () => { calisiyor = false; return { ok: true }; },
+    durum: async () => {
+      if (!calisiyor) return { calisiyor: false, calar: calOnizlemeDurum(), puan: sahtePuanDurum(), pratik: sahtePratikDurum(), kalibre: "yok" };
+      const t = (performance.now() - t0) / 1000, cent = 18 * Math.sin(t * 0.7);
+      const aralik = 60 / met.bpm;
+      return { calisiyor: true, surucu: "ASIO", giris_ad: "MiniFuse (önizleme)", sr: 48000, blok: 256, gecikme_ms: 6.2,
+        tepe_db: -14 + 4 * Math.sin(t * 3), rms_db: -24, kirpma: false, xrun: 0, cpu: 3.1,
+        perde: { var: true, en: "E", tr: "Mi", oktav: 2, tam: "E2", midi: 40, cent, frekans: 82.41 * Math.pow(2, cent / 1200),
+                 tel: { tel_no: 6, hedef_midi: 40, cent, hedef_isim: { en: "E", tam: "E2" } } },
+        metronom: { acik: met.acik, vurus: Math.floor(t / aralik) % met.olcu, once_ms: ((t % aralik) * 1000) | 0 },
+        calar: calOnizlemeDurum(), puan: sahtePuanDurum(), pratik: sahtePratikDurum(), kalibre: "tamam", vurus_once_ms: ((t * 1000) % 480) | 0 };
+    },
+    amfi_ayarla: async () => ({ ok: true }),
+    metronom_ayarla: async (a) => { Object.assign(met, a); return { ok: true }; },
+    dinleme: async () => ({ ok: true }), akort_ayarla: async () => ({ ok: true }),
+    intonasyon_olc: async (m) => { await new Promise(r => setTimeout(r, 1500));
+      return { ok: true, cent: m > 50 ? 9.5 : 1.2, frekans: 0, olcum_sayisi: 60, dagilim: 0.8 }; },
+    intonasyon_kaydet: async () => ({ ok: true }),
+    sarkilar: async () => ({ ok: true, sarkilar: [
+      { id: "inner", ad: "Shocking Lemon - Inner Light", durum: "hazir", sure: 243.5, cihaz: "cuda" },
+      { id: "yeni", ad: "Deneme şarkısı", durum: "ayriliyor", ilerleme: ((performance.now() / 300) % 100) / 100, asama: "ayriliyor" },
+      { id: "bozuk", ad: "bozuk_dosya", durum: "hata", hata: "Dosya okunamadı" },
+      ...(cal.id && cal.id.startsWith("al_") ? [{ id: cal.id, ad: cal.ad, tur: "alistirma", durum: "hazir" }] : [])] }),
+    sarki_ekle: async () => ({ ok: true, eklenen: [] }),
+    sarki_sil: async () => ({ ok: true }), sarki_iptal: async () => ({ ok: true }), sarki_tekrar: async () => ({ ok: true }),
+    alistirma_baslat: async (a) => { const e = ((window.ONIZLEME_VERI || {}).ornek || {})[a.id]; if (!e) return { ok: false, hata: "Önizlemede yok." };
+      _sahteTab = JSON.parse(JSON.stringify(e.belge)); cal.id = "al_" + a.id; cal.ad = e.ad; cal.sure = e.belge.sure; cal.konum = 0; cal.caliyor = false; cal.ayar.hiz = Math.round(a.bpm / Math.max(a.hedef, a.bpm) * 100) / 100;
+      Object.assign(cal.ayar.dongu, { acik: true, a: e.dongu[0], b: e.dongu[1] }); sahtePuan.acik = true; sahtePuan.tur++; sahtePuan.toplam = sahtePuan.isabet = 0; sahtePratik.oto_hiz = true; return { ok: true, id: cal.id, ad: e.ad }; },
+    plan_al: async (y, dk) => { if (y || !sahtePlan) sahtePlan = JSON.parse(JSON.stringify((window.ONIZLEME_VERI || {}).plan || { adimlar: [], bitti: [] })); return { ok: true, plan: sahtePlan }; },
+    plan_adim: async (i) => { const x = sahtePlan.adimlar[i]; if (x.tur === "alistirma") return onizlemeApi.alistirma_baslat(x.alistirma);
+      _sahteTab = null; cal.id = "inner"; cal.sure = 243.5; cal.caliyor = false; cal.konum = x.a || 0; cal.ayar.hiz = x.hiz; Object.assign(cal.ayar.dongu, { acik: x.tur === "dongu", a: x.a || 0, b: x.b || 0 }); return { ok: true }; },
+    plan_bitti: async (i) => { if (!sahtePlan.bitti.includes(i)) sahtePlan.bitti.push(i); return { ok: true, plan: sahtePlan }; },
+    guncelleme_kontrol: async () => ({ ok: true, var: false }), ton_bul: async () => ({ ok: true }), tab_pdf_kaydet: async () => ({ ok: false, hata: "Önizlemede PDF yazılamaz." }),
+    ton_kaydet: async (ad) => { sahteTonlar[ad] = { ...G.amfiVars, ...(G.ayar.amfi || {}) }; return { ok: true, tonlar: { ...sahteTonlar } }; },
+    ton_sil: async (ad) => { delete sahteTonlar[ad]; return { ok: true, tonlar: { ...sahteTonlar } }; }, kabin_ekle: async () => ({ ok: false, hata: "Önizlemede dosya eklenemez." }),
+    sarki_adlandir: async (id, ad) => ({ ok: true, ad }), nota_atla: async () => ({ ok: true }),
+    sarki_ac: async (id) => { cal.id = id; cal.konum = 0; _sahteTab = null; cal.sure = 243.5; cal.ayar.hiz = 1; Object.assign(cal.ayar.dongu, { acik: false, a: 0, b: 0 }); return { ok: true }; },
+    calar_bilgi: async () => ({ ok: true, uzunluk: cal.sure, ayar: cal.ayar,
+      dalga: Array.from({ length: 1600 }, (_, i) => Math.min(1, 0.25 + 0.5 * Math.abs(Math.sin(i / 37)) * (i > 120 ? 1 : 0.3) + Math.random() * 0.15)),
+      parcalar: ["drums","bass","vocals","guitar","piano","other"].map(ad => ({ ad, tr: { drums: "Davul", bass: "Bas", vocals: "Vokal", guitar: "Gitar", piano: "Piyano", other: "Diğer" }[ad],
+        seviye_db: ad === "piano" ? -52 : -20, ...cal.ayar.parcalar[ad] })) }),
+    tab_dosya_sec: async () => ({ ok: true, yol: "inner_light.gp5", dosya: "inner_light.gp5", ad: "Inner Light", bpm: 126,
+      parcalar: [{ no: 0, ad: "Rhythm Guitar", tel_sayisi: 6, nota_sayisi: 2300, uygun: true, tabli: true },
+                 { no: 1, ad: "Lead Guitar", tel_sayisi: 6, nota_sayisi: 412, uygun: true, tabli: true },
+                 { no: 2, ad: "Bass", tel_sayisi: 4, nota_sayisi: 640, uygun: false, neden: "4 telli (yalnızca 6 telli gitar destekleniyor)" },
+                 { no: 3, ad: "Drums", tel_sayisi: 0, nota_sayisi: 0, uygun: false, neden: "davul" }] }),
+    tab_ice_aktar: async (sid, yol, no) => { const d = JSON.parse(JSON.stringify(sahteTab()));
+      d.notalar.forEach(n => { n.kaynak = "ice"; n.guven = 1; }); if (no === 1) d.notalar = d.notalar.filter(n => n.tel <= 3);
+      d.motor = "ice"; d.ice = { dosya: "inner_light.gp5", parca: no === 1 ? "Lead Guitar" : "Rhythm Guitar", ilk: 0, oran: 1, guven: 0.86, eslesme: 0.71 }; return { ok: true, nota: d }; },
+    tab_hizala: async (sid, b, s) => { const p = 60 / b.bpm, kay = s.kaydir ? s.kaydir * p : s.ilk_nota !== undefined ? s.ilk_nota - Math.min(...b.notalar.map(n => n.t)) : 0;
+      b.notalar.forEach(n => { n.t = +(n.t + kay).toFixed(4); }); b.ice.ilk += s.kaydir || 0; b.ice.guven = s.oto ? 0.86 : null; if (s.oran) b.ice.oran = s.oran; return { ok: true, nota: b }; },
+    pratik_ayarla: async (a) => { Object.assign(sahtePratik, a); return { ok: true }; },
+    kayit_baslat: async () => { sahtePratik.kayitBas = performance.now(); return { ok: true }; },
+    kayit_bitir: async () => { const sn = (performance.now() - sahtePratik.kayitBas) / 1000; sahtePratik.kayitBas = null;
+      sahteKayitlar.unshift({ ad: "inner_light_" + Date.now() + ".flac", zaman: Date.now() / 1000, sure: sn, mb: 1 }); return { ok: true, ad: "x", sure: sn }; },
+    kayitlar: async () => ({ ok: true, kayitlar: sahteKayitlar, klasor: "C:\\GitarKocu\\kayitlar (önizleme)" }),
+    kayit_cal: async (ad) => { sahtePratik.calan = ad; return { ok: true }; }, kayit_dur: async () => { sahtePratik.calan = null; return { ok: true }; },
+    kayit_sil: async (ad) => { sahteKayitlar = sahteKayitlar.filter(k => k.ad !== ad); return { ok: true }; }, kayit_klasor_ac: async () => ({ ok: true }),
+    istatistik: async () => { const g = [], bugun = new Date();
+      for (let i = 13; i >= 0; i--) { const d = new Date(bugun - i * 864e5); g.push({ gun: d.toISOString().slice(0, 10), sn: [0, 900, 1500, 0, 600, 2100, 1260, 300, 0, 1800, 2400, 1320, 960, 1140][13 - i] }); }
+      const son = [48, 55, 61, 58, 70, 66, 74, 81, 79, 88, 92, 85].map((y, i) => ({ yuzde: y, mod: i === 4 ? "bekleme" : "akis", hiz: i < 6 ? 0.75 : 1, tam: i % 3 !== 1, zaman: Date.now() / 1000 - (12 - i) * 5400 }));
+      return { ok: true, bugun_sn: 1140, hafta_sn: 9180, toplam_sn: 41400, seri: 6, gunler: g,
+        sarkilar: [{ id: "inner", ad: "Shocking Lemon - Inner Light", deneme: 37, tam: 85, tam_gercek_hiz: 85, bolum: 92, son_zaman: Date.now() / 1000 - 1200, son }] }; },
+    puan_ayarla: async (a) => { Object.assign(sahtePuan, a); if (a.acik !== undefined || a.mod) { sahtePuan.tur++; sahtePuan.toplam = sahtePuan.isabet = sahtePuan.seri = 0; } return { ok: true }; },
+    kalibrasyon_baslat: async () => ({ ok: false, hata: "Önizlemede kalibrasyon yok." }),
+    nota_al: async () => ({ ok: true, nota: sahteTab(), nota_durum: "hazir", nota_surum: cal.id, tur: cal.id && cal.id.startsWith("al_") ? "alistirma" : undefined, ton_durum: "hazir",
+      ton: { anahtar: { ad: "Mi minör (Em)", guven: 0.8 }, akort: { akort: "yarim_asagi", guven: 0.7, kaydir: 1 }, cent: -4, cent_guven: 0.6 }, parcalar: ["drums","bass","vocals","guitar","piano","other"] }),
+    nota_kaydet: async () => ({ ok: true }), nota_cikar: async () => ({ ok: true }),
+    nota_sifirla: async () => { _sahteTab = null; return { ok: true, nota: sahteTab() }; },
+    nota_tel_ata: async (b) => ({ ok: true, nota: b, atilan: 0 }),
+    calar_oynat: async (a) => { cal.caliyor = a === undefined || a === null ? !cal.caliyor : a; cal.t = performance.now(); return { ok: true }; },
+    calar_git: async (sn) => { cal.konum = sn; return { ok: true }; },
+    calar_ayarla: async (a) => { if (a.hiz) cal.ayar.hiz = a.hiz; if (a.ton !== undefined) cal.ayar.ton = a.ton; if (a.dongu) Object.assign(cal.ayar.dongu, a.dongu);
+      if (a.ana !== undefined) cal.ayar.ana = a.ana;
+      for (const [k, v] of Object.entries(a.parcalar || {})) Object.assign(cal.ayar.parcalar[k] || {}, v); return { ok: true }; },
+  };
+})();
+const cal = { id: null, konum: 0, caliyor: false, t: 0, sure: 243.5, ayar: { hiz: 1, ton: 0, ana: 0.8, dongu: { acik: false, a: 0, b: 0 },
+  parcalar: Object.fromEntries(["drums","bass","vocals","guitar","piano","other","tab"].map(k => [k, { ses: 1, sessiz: k === "tab", solo: false }])) } };
+let _sahteTab = null, sahtePlan = null;
+const sahteTonlar = {};
+function sahteTab() {
+  if (_sahteTab) return _sahteTab;
+  const bpm = 126, p = 60 / bpm, v = [], N = []; let id = 1;
+  for (let t = 0.4; t < 244; t += p) v.push(+t.toFixed(4));
+  const kokler = [[6, 0], [6, 0], [6, 3], [5, 0], [5, 0], [6, 3], [6, 0], [5, 2]], T6 = [64, 59, 55, 50, 45, 40];
+  const ekle = (t, sure, tel, perde, guven) => N.push({ id: id++, t: +t.toFixed(4), sure, midi: T6[tel - 1] + perde, tel, perde, guven, kaynak: "oto" });
+  for (let i = 0; i < v.length - 1; i++) {
+    const olcu = Math.floor(i / 4);
+    if (olcu % 4 === 3) { [[3, 2], [3, 4], [2, 3], [2, 5]].forEach(([tel, pr], k) => { if (k < 2 || i % 2) ekle(v[i] + (k % 2) * p / 2, p / 2 - 0.02, tel, pr + (i % 4), 0.4 + 0.15 * ((i + k) % 4)); }); continue; }
+    const [tel, pr] = kokler[(olcu * 2 + (i % 4 > 1 ? 1 : 0)) % kokler.length];
+    for (const yarim of [0, 1]) { const t = v[i] + yarim * p / 2;
+      ekle(t, p / 2 - 0.03, tel, pr, 0.8); ekle(t + 0.003, p / 2 - 0.03, tel - 1, pr + 2, 0.7); if (yarim === 0) ekle(t + 0.006, p / 2 - 0.03, tel - 2, pr + 2, 0.42); }
+  }
+  _sahteTab = { surum: 1, akort: "standart", teller: [40, 45, 50, 55, 59, 64], bpm, vuruslar: v, olcu: 4, olcu_bas: 0, motor: "basic_pitch", kaynak: "guitar", hassasiyet: "orta", uyarilar: [], notalar: N };
+  return _sahteTab;
+}
+const sahtePuan = { acik: false, mod: "akis", zorluk: "normal", tur: 1, toplam: 0, isabet: 0, seri: 0, en_seri: 0, gecikme_ms: 38, turlar: [62, 74], son: 0, sayac: { tam: 0, erken: 0, gec: 0, yanlis: 0, kacti: 0 } };
+function sahtePuanDurum() {
+  const p = sahtePuan, yeni = [];
+  if (p.acik && cal.id) {
+    if (cal.konum < p.son - 0.3 || cal.konum > p.son + 1.5) { p.tur++; p.toplam = p.isabet = p.seri = 0; p.sayac = { tam: 0, erken: 0, gec: 0, yanlis: 0, kacti: 0 }; p.son = cal.konum - 0.2; }
+    const gr = new Map(); for (const n of sahteTab().notalar) { const k = Math.round(n.t * 25); if (!gr.has(k)) gr.set(k, { t: n.t, idler: [], midiler: [] }); gr.get(k).idler.push(n.id); gr.get(k).midiler.push(n.midi); }
+    for (const [k, g] of gr) if (g.t > p.son && g.t <= cal.konum - 0.2) {
+      const z = (k * 7919) % 100, tip = z < 78 ? "tam" : z < 86 ? "gec" : z < 93 ? "yanlis" : "kacti";
+      p.toplam++; p.sayac[tip]++; if (tip === "tam" || tip === "gec") { p.isabet++; p.seri++; } else p.seri = 0; p.en_seri = Math.max(p.en_seri, p.seri);
+      yeni.push({ g: k, t: g.t, idler: g.idler, tip, hata_ms: tip === "gec" ? 72 : 8, duyulan: tip === "yanlis" ? g.midiler[0] + 1 : null, beklenen: g.midiler, tur: p.tur });
+    }
+    p.son = Math.max(cal.konum - 0.2, 0);
+  }
+  return { ...p, bekliyor: false, mesaj: null, yeni };
+}
+const sahtePratik = { sayim: false, oto_hiz: false, hedef_hiz: 1, kayitBas: null, calan: null };
+let sahteKayitlar = [{ ad: "inner_light_20261112_213005.flac", zaman: Date.now() / 1000 - 86400, sure: 74.2, mb: 9.1 }];
+function sahtePratikDurum() { const p = sahtePratik;
+  return { sayim: p.sayim, oto_hiz: p.oto_hiz, hedef_hiz: p.hedef_hiz, sayim_kalan: null, mesaj: null, bugun_sn: 1140,
+    kayit: p.kayitBas ? { sn: (performance.now() - p.kayitBas) / 1000, doldu: false } : null,
+    dinleti: p.calan ? { ad: p.calan, sn: 12, sure: 74 } : null, en_iyi: cal.id ? { tam: 85, tam_gercek_hiz: 85, bolum: 92 } : null }; }
+function calOnizlemeDurum() {
+  if (cal.caliyor) { const s = performance.now(); cal.konum += (s - cal.t) / 1000 * cal.ayar.hiz; cal.t = s;
+    const d = cal.ayar.dongu; if (d.acik && cal.konum > d.b) cal.konum = d.a; if (cal.konum > cal.sure) { cal.caliyor = false; } }
+  return { sarki_id: cal.id, hazir: !!cal.id, yukleniyor: false, caliyor: cal.caliyor, konum: cal.konum, uzunluk: cal.sure, hiz: cal.ayar.hiz, ton: cal.ayar.ton, dongu: cal.ayar.dongu, eksik: 0,
+    karisim: Object.fromEntries(Object.entries(cal.ayar.parcalar).map(([k, v]) => [k, [v.sessiz, v.solo]])) };
+}
+
+// Onizleme yalnizca onizleme dosyasinda (window.ONIZLEME) acilir. Gercek uygulamada baglanti
+// gecikirse beklenir: yavas bir acilista sahte degerlerle calismaya baslamasin.
+function hazir() {
+  if (api) return;
+  if (window.ONIZLEME) { api = onizlemeApi; cal.id = "inner"; $("onizleme").style.display = "block"; baslat(); return; }
+  if (window.pywebview && window.pywebview.api && window.pywebview.api.baslangic) { api = window.pywebview.api; $("onizleme").style.display = "none"; baslat(); }
+}
+window.addEventListener("pywebviewready", hazir);
+const hazirBekle = setInterval(() => { hazir(); if (api) clearInterval(hazirBekle); }, 150);
+setTimeout(() => { if (!api) { const o = $("onizleme"); o.textContent = "Uygulama henüz bağlanamadı. Düzelmezse kapatıp yeniden aç."; o.style.display = "block"; } }, 15000);
+
+// Kaydirici gibi hizli tekrarlanan istekleri siraya koyar: biri bitmeden digeri gitmez, aradakiler
+// atlanir, son deger mutlaka gider. (Python'da her istek ayri is parcaciginda calisir, siralari karisabilir.)
+const _sira = {};
+function sirayla(anahtar, fn) {
+  const s = _sira[anahtar] || (_sira[anahtar] = { calisan: false, son: null });
+  s.son = fn; if (s.calisan) return; s.calisan = true;
+  (async () => { while (s.son) { const f = s.son; s.son = null; try { await f(); } catch (e) { console.warn(e); } } s.calisan = false; })();
+}
+const git = (sn) => sirayla("git", () => api.calar_git(sn));
+// Klavye kisayollari yazi alaninda calismasin; kaydirici odaktayken ok tuslari kaydiriciya kalsin
+function kisayolSerbest(e) {
+  const a = document.activeElement, tur = a ? a.tagName : "";
+  if (tur === "SELECT") return e.key === " ";
+  if (tur === "TEXTAREA") return false;
+  if (tur === "INPUT") return ["range", "checkbox"].includes(a.type) && !e.key.startsWith("Arrow") && !(e.key === "Home" && a.type === "range");
+  return true;
+}
+
+const $ = (id) => document.getElementById(id);
+const NOTA_EN = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const NOTA_TR = ["Do","Do#","Re","Re#","Mi","Fa","Fa#","Sol","Sol#","La","La#","Si"];
+const midiAd = (m) => NOTA_EN[m % 12] + (Math.floor(m / 12) - 1);
+let G = { ayar: {}, akortlar: {}, akortTeller: {}, suruculer: [], durum: {} };
+
+// ---------------- sekmeler ----------------
+// ---------------- PRATIK: sayim, otomatik hiz, kayit, ilerleme ----------------
+let PR = null, kayitMesaj = "";
+function pratikKur() {
+  $("tb-sayim").onclick = () => api.pratik_ayarla({ sayim: !(PR && PR.sayim) });
+  $("tb-otohiz").onclick = () => api.pratik_ayarla({ oto_hiz: !(PR && PR.oto_hiz) });
+  $("tb-hedef").onchange = () => api.pratik_ayarla({ hedef_hiz: +$("tb-hedef").value });
+  $("tb-kayit").onclick = async () => {
+    if (PR && PR.kayit) { const r = await api.kayit_bitir();
+      kayitMesaj = !r.ok ? r.hata : r.ad ? `Kaydedildi (${fmtZaman(r.sure)}). İlerleme ekranından dinleyebilirsin.` : (r.mesaj || ""); }
+    else { const r = await api.kayit_baslat(); kayitMesaj = r.ok ? "" : r.hata; }
+    setTimeout(() => { kayitMesaj = ""; }, 7000);
+  };
+  $("is-klasor").onclick = () => api.kayit_klasor_ac();
+  document.querySelector('nav button[data-sekme="ilerleme"]').addEventListener("click", ilerlemeYenile);
+  setInterval(() => { if ($("s-ilerleme").classList.contains("secili") && !document.querySelector('#is-kayitlar [data-onay="1"]')) ilerlemeYenile(); }, 4000);
+}
+function pratikDurum(p) {
+  PR = p;
+  $("tb-sayim").classList.toggle("secili", !!p.sayim);
+  $("tb-otohiz").classList.toggle("secili", !!p.oto_hiz);
+  if (document.activeElement !== $("tb-hedef")) $("tb-hedef").value = String(p.hedef_hiz);
+  const kb = $("tb-kayit");
+  kb.classList.toggle("kayitta", !!p.kayit);
+  kb.textContent = p.kayit ? `■ Kaydı bitir (${fmtZaman(p.kayit.sn)})${p.kayit.doldu ? " DOLDU" : ""}` : "● Kendini kaydet";
+  if (p.sayim_kalan !== null && p.sayim_kalan !== undefined) { $("tb-oynat").textContent = $("o-oynat").textContent = "Sayım: " + p.sayim_kalan; }
+  const e = p.en_iyi;
+  $("tb-eniyi").textContent = e && (e.tam !== null || e.bolum !== null)
+    ? "En iyi: " + [e.tam !== null ? `tüm şarkı %${e.tam}` : "", e.bolum !== null ? `bölüm %${e.bolum}` : ""].filter(Boolean).join(", ") : "";
+  $("tb-pratik").textContent = p.mesaj || kayitMesaj || (p.dinleti ? `▶ Kayıt çalıyor: ${fmtZaman(p.dinleti.sn)} / ${fmtZaman(p.dinleti.sure)}` : "");
+}
+const fmtSure = (sn) => sn >= 3600 ? `${Math.floor(sn / 3600)} sa ${Math.round(sn % 3600 / 60)} dk` : sn >= 60 ? `${Math.round(sn / 60)} dk` : `${Math.round(sn)} sn`;
+const fmtTarih = (z) => new Date(z * 1000).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+async function ilerlemeYenile() {
+  const r = await api.istatistik(); if (!r.ok) return;
+  $("is-bugun").textContent = fmtSure(r.bugun_sn); $("is-hafta").textContent = fmtSure(r.hafta_sn);
+  $("is-toplam").textContent = fmtSure(r.toplam_sn); $("is-seri").textContent = r.seri + " gün"; $("is-plan").textContent = r.plan_gun || 0;
+  const enCok = Math.max(600, ...r.gunler.map(g => g.sn));
+  $("is-gunler").innerHTML = r.gunler.map((g, i) => `<div class="gun-cubuk ${i === r.gunler.length - 1 ? "bugun" : ""}" title="${g.gun}: ${fmtSure(g.sn)}">
+    ${g.sn >= 60 ? Math.round(g.sn / 60) : ""}<div style="height:${Math.round(g.sn / enCok * 80)}px"></div>${+g.gun.slice(8)}</div>`).join("");
+  const yz = (v) => v === null || v === undefined ? "–" : "%" + v;
+  if (!r.sarkilar.length) $("is-sarkilar").innerHTML = `<tr><td colspan="8" class="kucuk">Henüz puanlı deneme yok. Çal ekranında Puanlama'yı açıp çal.</td></tr>`;
+  else $("is-sarkilar").innerHTML = r.sarkilar.map(s => `<tr><td>${escapeHtml(s.ad)}</td><td>${s.deneme}</td>
+    <td><b>${yz(s.tam)}</b></td><td>${yz(s.tam_gercek_hiz)}</td><td>${yz(s.bolum)}</td><td class="kucuk">${s.en_iyi_bpm ? s.en_iyi_bpm + " BPM" : "–"}</td>
+    <td><span class="mini">${s.son.map(g => `<i class="${g.mod === "bekleme" ? "bekleme" : g.tam ? "" : "bolum"}" style="height:${Math.max(2, Math.round(g.yuzde * 0.26))}px" title="%${g.yuzde}, hız %${Math.round((g.hiz || 1) * 100)}, ${fmtTarih(g.zaman)}"></i>`).join("")}</span></td>
+    <td class="kucuk">${fmtTarih(s.son_zaman)}</td></tr>`).join("");
+  const k = await api.kayitlar(); if (!k.ok) return;
+  $("is-klasor-yol").textContent = k.klasor || "";
+  const calan = PR && PR.dinleti ? PR.dinleti.ad : null;
+  if (k.kayitlar.length) $("is-kayitlar").innerHTML = k.kayitlar.map(q => `<tr><td>${escapeHtml(q.ad)}</td><td class="kucuk">${fmtTarih(q.zaman)}</td><td>${q.sure ? fmtZaman(q.sure) : "–"}</td>
+    <td><button class="btn kucuk-btn ${calan === q.ad ? "secili" : ""}" data-kayit="${escapeHtml(q.ad)}" data-is="${calan === q.ad ? "dur" : "cal"}">${calan === q.ad ? "■ Durdur" : "▶ Dinle"}</button>
+    <button class="btn kucuk-btn" data-kayit="${escapeHtml(q.ad)}" data-is="sil">Sil</button></td></tr>`).join("");
+  else $("is-kayitlar").innerHTML = `<tr><td colspan="4" class="kucuk">Henüz kayıt yok. Çal ekranında "Kendini kaydet"e bas.</td></tr>`;
+  document.querySelectorAll("#is-kayitlar button").forEach(b => b.onclick = async () => {
+    const ad = b.dataset.kayit, is = b.dataset.is;
+    if (is === "sil") { if (b.dataset.onay !== "1") { b.dataset.onay = "1"; b.textContent = "Emin misin?"; b.classList.add("m-acik");
+        setTimeout(() => { b.dataset.onay = ""; b.textContent = "Sil"; b.classList.remove("m-acik"); }, 3500); return; }
+      b.dataset.onay = ""; if (calan === ad) await api.kayit_dur(); await api.kayit_sil(ad); }
+    else if (is === "dur") await api.kayit_dur();
+    else { const r = await api.kayit_cal(ad); if (!r.ok) b.textContent = "Çalınamadı"; }
+    setTimeout(ilerlemeYenile, 150);
+  });
+}
+
+function sekmeAc(ad) { document.querySelector(`nav button[data-sekme="${ad}"]`).click(); }
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("secili", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("secili", s.id === "s-" + b.dataset.sekme));
+  document.querySelector("main").scrollTop = 0; b.blur();
+});
+
+async function baslat() {
+  const r = await api.baslangic();
+  G.ayar = r.ayar || {}; G.akortlar = r.akortlar; G.akortTeller = r.akort_teller;
+  G.tonlar = r.tonlar || {}; G.amfiVars = r.amfi_varsayilan || AMFI_VARS; G.kabinler = r.kabinler || []; G.yankilar = r.yankilar || {}; G.al = r.alistirma || { katalog: [] };
+  $("h-surum").textContent = r.surum ? "sürüm " + r.surum : ""; setTimeout(guncellemeBak, 4000);
+  alistirmaKur();
+  akortKur(); amfiKur(); metroKur(); intonKur(); sarkiKur(); tabKur(); pratikKur();
+  durumDongusu();
+  await cihazYenile();
+  // Kayitli ses ayari varsa otomatik baslat
+  if (G.ayar.ses) sesBaslat(G.ayar.ses.giris_ad ? G.ayar.ses : formAyari(), true);
+  else if (api !== onizlemeApi) sekmeAc("ses");   // ilk acilis: once ses karti
+}
+// Bir sorgu bitmeden yenisi gonderilmez: yanitlar sirasiz gelirse konum geri sicrar, puan karisir
+async function durumDongusu() {
+  for (;;) {
+    const t = performance.now();
+    try { await durumGuncelle(); } catch (e) { console.warn(e); }
+    await new Promise(r => setTimeout(r, Math.max(15, 50 - (performance.now() - t))));
+  }
+}
+
+// ---------------- SES KARTI ----------------
+async function cihazYenile(bastanTara) {
+  const r = await api.cihazlar(!!bastanTara);
+  if (!r.ok) return hataGoster(r.hata);
+  G.suruculer = r.suruculer;
+  const s = $("c-surucu"); s.innerHTML = "";
+  G.suruculer.forEach(d => s.add(new Option(d.ad + (d.ad === "ASIO" ? "  (önerilen)" : ""), d.no)));
+  const kayitli = G.ayar.ses;
+  // Numaralar her acilista degisebilir: once ada gore bul
+  const sur = kayitli && (G.suruculer.find(d => d.ad === kayitli.surucu) || (!kayitli.surucu && G.suruculer.find(d => d.no == kayitli.surucu_no)));
+  if (sur) s.value = sur.no;
+  surucuDegisti();
+  if (kayitli) {
+    const sec = (kutu, ad, no) => { const c = sur && (ad ? sur.cihazlar.find(x => x.ad === ad) : sur.cihazlar.find(x => x.no == no));
+      if (c && [...$(kutu).options].some(o => o.value == c.no)) $(kutu).value = c.no; };
+    sec("c-giris", kayitli.giris_ad, kayitli.giris); sec("c-cikis", kayitli.cikis_ad, kayitli.cikis);
+    girisDegisti();
+    $("c-kanal").value = kayitli.kanal ?? 0;
+    $("c-sr").value = kayitli.sr ?? 48000; $("c-blok").value = kayitli.blok ?? 256; $("c-ozel").checked = !!kayitli.ozel;
+  }
+}
+function surucuDegisti() {
+  const d = G.suruculer.find(x => x.no == $("c-surucu").value); if (!d) return;
+  const g = $("c-giris"), c = $("c-cikis"); g.innerHTML = ""; c.innerHTML = "";
+  d.cihazlar.filter(x => x.giris > 0).forEach(x => g.add(new Option(`${x.ad}  (${x.giris} giriş)`, x.no)));
+  d.cihazlar.filter(x => x.cikis > 0).forEach(x => c.add(new Option(`${x.ad}  (${x.cikis} çıkış)`, x.no)));
+  // MiniFuse varsa onu sec
+  for (const sel of [g, c]) {
+    const mf = [...sel.options].find(o => /minifuse/i.test(o.text));
+    if (mf) sel.value = mf.value;
+    else if ([...sel.options].some(o => o.value == (sel === g ? d.varsayilan_giris : d.varsayilan_cikis)))
+      sel.value = sel === g ? d.varsayilan_giris : d.varsayilan_cikis;
+  }
+  $("c-ozel-satir").style.display = d.ad === "Windows WASAPI" ? "" : "none";
+  girisDegisti();
+}
+function girisDegisti() {
+  const d = G.suruculer.find(x => x.no == $("c-surucu").value);
+  const cih = d && d.cihazlar.find(x => x.no == $("c-giris").value);
+  const k = $("c-kanal"); k.innerHTML = "";
+  for (let i = 0; i < (cih ? cih.giris : 1); i++) k.add(new Option(String(i + 1), i));
+}
+// ---------------- gecikme kalibrasyonu ----------------
+let kalIslendi = true, kalGoruldu = false;
+$("kal-baslat").onclick = async () => { const r = await api.kalibrasyon_baslat(); kalIslendi = !r.ok; kalGoruldu = false;
+  $("kal-durum").innerHTML = r.ok ? "Hazırlan..." : `<span class="kotu">${r.hata}</span>`; };
+$("kal-ms").onchange = () => api.puan_ayarla({ gecikme_ms: +$("kal-ms").value });
+function kalDurum(d) {
+  if (d && d.puan && document.activeElement !== $("kal-ms")) $("kal-ms").value = d.puan.gecikme_ms;
+  const k = d && d.kalibrasyon; if (!k || kalIslendi) return;
+  if (k.aktif) { kalGoruldu = true; $("kal-durum").innerHTML = `<span class="dinliyor">● Tık ${k.vurus_no} / ${k.adet}: her tıkta tellere vur</span>`; return; }
+  if (!kalGoruldu) return;      // onceki kalibrasyonun sonucu
+  kalIslendi = true;
+  if (k.sonuc && k.sonuc.ok) { api.puan_ayarla({ gecikme_ms: k.sonuc.gecikme_ms });
+    $("kal-durum").innerHTML = `<span class="iyi">✓ Gecikme ${k.sonuc.gecikme_ms} ms olarak kaydedildi</span> (${k.sonuc.sayi} vuruş, tutarlılık ±${k.sonuc.dagilim_ms} ms)`
+      + (k.sonuc.dagilim_ms > 25 ? ` <span class="orta">Vuruşların dağınık, bir kez daha denemek iyi olur.</span>` : ""); }
+  else $("kal-durum").innerHTML = `<span class="kotu">${(k.sonuc && k.sonuc.mesaj) || "Ölçülemedi"}</span>`;
+}
+
+$("c-surucu").onchange = surucuDegisti;
+$("c-giris").onchange = girisDegisti;
+$("c-yenile").onclick = async () => {
+  const b = $("c-yenile"), acikti = !!G.durum.calisiyor; b.disabled = true; b.textContent = "Aranıyor...";
+  await cihazYenile(true);
+  if (acikti && G.ayar.ses) await sesBaslat(G.ayar.ses, true);
+  b.disabled = false; b.textContent = "↻ Cihazları yenile";
+};
+function formAyari() {
+  const d = G.suruculer.find(x => x.no == $("c-surucu").value), ad = (no) => d?.cihazlar.find(x => x.no == no)?.ad;
+  return { surucu: d?.ad, giris_ad: ad($("c-giris").value), cikis_ad: ad($("c-cikis").value),
+    surucu_no: +$("c-surucu").value, giris: parseInt($("c-giris").value), cikis: parseInt($("c-cikis").value),
+    kanal: +$("c-kanal").value, sr: +$("c-sr").value, blok: +$("c-blok").value, ozel: $("c-ozel").checked };
+}
+$("c-baslat").onclick = () => sesBaslat(formAyari());
+$("c-durdur").onclick = async () => { await api.durdur(); };
+// Cal ekranindaki tek dugme: cihazlari yeniden tara, kayitli kartla ac
+$("tb-ses-baslat").onclick = async () => {
+  if (!G.ayar.ses) return sekmeAc("ses");
+  const b = $("tb-ses-baslat"); b.disabled = true; b.textContent = "Başlatılıyor...";
+  await cihazYenile(true); await sesBaslat(G.ayar.ses, true);
+  b.disabled = false; b.textContent = "Sesi başlat";
+};
+
+async function sesBaslat(ayar, otomatik) {
+  hataGoster(null);
+  if (isNaN(ayar.giris) || isNaN(ayar.cikis)) return hataGoster("Giriş ve çıkış cihazı seç. Listede yoksa kartı takıp \"Cihazları yenile\"ye bas.");
+  const r = await api.baslat(ayar);
+  if (r.ok) { G.ayar.ses = r.ses || ayar; return; }
+  hataGoster((otomatik ? "Kayıtlı ayarla otomatik başlatılamadı. Kartın takılı olduğundan emin ol ve tekrar dene.\n\n" : "") + r.hata + "\n\n" + hataIpucu(r.hata));
+}
+function hataIpucu(h) {
+  h = (h || "").toLowerCase();
+  if (h.includes("same") || h.includes("aynı sürücü")) return "İpucu: Giriş ve çıkış aynı sürücüden olmalı.";
+  if (h.includes("bulunamadı") || h.includes("yanıt vermiyor")) return "";
+  if (h.includes("asio driver")) return "İpucu: MiniFuse takılı ve açık mı? USB kablosunu çıkarıp tak, \"Cihazları yenile\"ye bas ve tekrar dene. Kartı kullanan başka program (DAW, MiniFuse Control Center) varsa kapat.";
+  if (h.includes("unanticipated host error") || h.includes("device unavailable") || h.includes("busy"))
+    return "İpucu: Ses kartını başka bir program kullanıyor olabilir (DAW, tarayıcıda açık müzik). Onları kapatıp tekrar dene. ASIO'yu genelde aynı anda tek program kullanabilir.";
+  if (h.includes("sample rate") || h.includes("invalid sample")) return "İpucu: Örnek hızını değiştirip (48000 / 44100) tekrar dene.";
+  if (h.includes("channel")) return "İpucu: Giriş kanalını 1 yapıp tekrar dene.";
+  return "İpucu: Sürücüyü değiştirip (ASIO yerine WASAPI) dene. Olmazsa bu mesajın ekran görüntüsünü bana gönder.";
+}
+function hataGoster(m) { const k = $("c-hata"); k.style.display = m ? "block" : "none"; k.textContent = m || ""; }
+
+// ---------------- DURUM (her 50 ms) ----------------
+let sessizSure = 0;
+async function durumGuncelle() {
+  let d; try { d = await api.durum(); } catch (e) { return; }
+  G.durum = d || {};
+  const acik = !!(d && d.calisiyor);
+  $("h-nokta").classList.toggle("acik", acik);
+  $("h-durum").textContent = acik ? `${d.surucu} • ${d.giris_ad}` : (d && d.ok === false ? "Hata" : "Ses kapalı");
+  const tepe = acik ? d.tepe_db : -90, rms = acik ? d.rms_db : -90;
+  const yuzde = (db) => Math.max(0, Math.min(100, (db + 60) / 60 * 100));
+  $("h-metre").style.width = yuzde(rms + 8) + "%";
+  $("h-tepe").style.left = yuzde(tepe) + "%";
+  $("h-kirpma").classList.toggle("kirmizi", acik && d.kirpma);
+  $("h-gecikme").textContent = acik ? `${d.gecikme_ms} ms` : "";
+  const p = acik ? d.perde : null;
+  $("h-nota").textContent = p && p.var ? `${p.tam} (${p.tr})` : "–";
+
+  $("d-cihaz").textContent = acik ? `${d.surucu} – ${d.giris_ad}, ${d.sr} Hz, blok ${d.blok}` : "–";
+  $("d-gecikme").textContent = acik ? `${d.gecikme_ms} ms` : "–";
+  $("d-cpu").textContent = acik ? `%${d.cpu}` : "–";
+  $("d-xrun").textContent = acik ? d.xrun : "–";
+  $("d-seviye").textContent = acik ? `tepe ${d.tepe_db.toFixed(1)} dB` : "–";
+  // Oneriler
+  let oneri = "";
+  if (acik) {
+    sessizSure = tepe < -60 ? sessizSure + 0.05 : 0;
+    if (d.kirpma) oneri = "Giriş kırpıyor (çok yüksek). MiniFuse üzerindeki GAIN düğmesini biraz kıs.";
+    else if (sessizSure > 4) oneri = "Gitardan ses gelmiyor. Kablo takılı mı, gitarın ses düğmesi açık mı, INST düğmesi yanık mı, doğru giriş kanalı seçili mi?";
+    else if (tepe > -60 && tepe < -30) oneri = "Sinyal zayıf. Çalarken tepe değer -20 ile -6 dB arasında olmalı. MiniFuse GAIN düğmesini biraz aç.";
+    if (d.xrun > 20) oneri += (oneri ? "\n" : "") + "Ses kopmaları var. Tampon boyutunu büyütüp sesi yeniden başlat.";
+  }
+  $("d-oneri").style.display = oneri ? "block" : "none"; $("d-oneri").textContent = oneri;
+
+  $("t-uyari").classList.toggle("gizli", acik || !metroAcik);
+  akortCiz(p);
+  metroCiz(acik ? d.metronom : null);
+  if (d && d.calar) { calarCiz(d.calar, acik); tabDurum(d.calar, acik, d.hata); }
+  if (d && d.puan) puanDurum(d.puan, d);
+  kalDurum(d);
+  if (d && d.pratik) pratikDurum(d.pratik);
+}
+
+// ---------------- AKORT ----------------
+function akortKur() {
+  const s = $("a-akort"); s.innerHTML = "";
+  Object.entries(G.akortlar).forEach(([k, ad]) => s.add(new Option(ad, k)));
+  s.value = G.ayar.akort || "standart"; $("a-a4").value = G.ayar.a4 || 440;
+  s.onchange = $("a-a4").onchange = () => { const a4 = Math.max(415, Math.min(466, +$("a-a4").value || 440)); $("a-a4").value = a4; api.akort_ayarla(s.value, a4); telKutulari(); intonTelleri(); };
+  // ibre olcek isaretleri
+  const alan = $("a-ibre-alan");
+  for (const c of [-50, -25, -10, 0, 10, 25, 50]) {
+    const x = 50 + c; const i = document.createElement("div"); i.className = "ibre-isaret"; i.style.left = x + "%"; alan.appendChild(i);
+    const y = document.createElement("div"); y.className = "ibre-yazi"; y.style.left = x + "%"; y.textContent = c > 0 ? "+" + c : c; alan.appendChild(y);
+  }
+  telKutulari();
+}
+function telKutulari() {
+  const teller = G.akortTeller[$("a-akort").value] || [40,45,50,55,59,64];
+  $("a-teller").innerHTML = teller.map((m, i) => `<div class="tel-kutu" id="tel-${6 - i}"><span class="kucuk">${6 - i}. tel</span><b>${NOTA_EN[m % 12]}</b><span class="kucuk">${NOTA_TR[m % 12]}</span></div>`).join("");
+}
+function akortCiz(p) {
+  const ibre = $("a-ibre");
+  if (!p || !p.var) {
+    ibre.style.background = "var(--dim)"; ibre.style.opacity = .35;
+    return;
+  }
+  ibre.style.opacity = 1;
+  $("a-nota").innerHTML = `${p.en}<sub>${p.oktav}</sub>`;
+  $("a-tr").textContent = p.tr;
+  const tel = p.tel, c = tel.cent;
+  // Ibre: en yakin bos tele gore (tel 1 tondan fazla uzaksa notanin kendisine gore)
+  const gosterilen = Math.abs(c) <= 150 ? c : p.cent;
+  const kirp = Math.max(-50, Math.min(50, gosterilen));
+  ibre.style.left = (50 + kirp) + "%";
+  const renk = Math.abs(gosterilen) <= 5 ? "var(--good)" : Math.abs(gosterilen) <= 15 ? "var(--warn)" : "var(--bad)";
+  ibre.style.background = renk;
+  $("a-cent").textContent = (gosterilen > 0 ? "+" : "") + gosterilen.toFixed(1) + " cent";
+  $("a-cent").style.color = renk;
+  $("a-frekans").textContent = p.frekans.toFixed(2) + " Hz";
+  if (Math.abs(c) <= 150) {
+    $("a-yon").textContent = Math.abs(c) <= 5 ? `✓ ${tel.tel_no}. tel (${tel.hedef_isim.tam}) akortlu`
+      : c > 0 ? `${tel.tel_no}. tel (${tel.hedef_isim.tam}) tiz: teli GEVŞET ↓` : `${tel.tel_no}. tel (${tel.hedef_isim.tam}) pes: teli GER ↑`;
+    document.querySelectorAll(".tel-kutu").forEach(k => k.classList.toggle("aktif", k.id === "tel-" + tel.tel_no));
+    $("tel-" + tel.tel_no)?.classList.toggle("tamam", Math.abs(c) <= 5);      // sonradan bozulduysa isareti kaldir
+  } else {
+    $("a-yon").textContent = "Bu nota hiçbir boş tele yakın değil (perdeye basılı nota).";
+  }
+}
+
+// ---------------- INTONASYON ----------------
+let inton = { tel: null, bos: null, on2: null, sonuclar: {} };
+function intonKur() { inton.sonuclar = G.ayar.intonasyon || {}; intonTelleri(); intonTablo(); }
+function intonTelleri() {
+  const teller = G.akortTeller[$("a-akort").value] || [40,45,50,55,59,64];
+  $("i-teller").innerHTML = teller.map((m, i) => `<button class="btn" data-tel="${6 - i}" data-midi="${m}">${6 - i}. tel (${NOTA_EN[m % 12]})</button>`).join(" ");
+  document.querySelectorAll("#i-teller button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#i-teller button").forEach(x => x.classList.toggle("secili", x === b));
+    inton = { ...inton, tel: +b.dataset.tel, midi: +b.dataset.midi, bos: null, on2: null };
+    $("i-adim").textContent = `${inton.tel}. tel seçildi. Önce boş teli çal, ses sürerken "Boş teli ölç"e bas (veya önce bas, sonra çal).`;
+    $("i-olc1").disabled = false; $("i-olc2").disabled = true; $("i-sonuc").innerHTML = "";
+  });
+}
+async function intonOlc(adim) {
+  const hedef = adim === 1 ? inton.midi : inton.midi + 12;
+  $("i-olc1").disabled = $("i-olc2").disabled = true;
+  $("i-durum").innerHTML = `<span class="dinliyor">● Dinliyorum... ${adim === 1 ? "boş teli" : "12. perdeyi"} çal</span>`;
+  const r = await api.intonasyon_olc(hedef);
+  $("i-durum").textContent = "";
+  $("i-olc1").disabled = false;
+  if (!r.ok) { $("i-durum").innerHTML = `<span class="kotu">${r.mesaj || r.hata}</span>`; $("i-olc2").disabled = inton.bos === null; return; }
+  if (adim === 1) {
+    inton.bos = r.cent;
+    let m = `Boş tel: <b>${fmt(r.cent)}</b> cent.`;
+    if (Math.abs(r.cent) > 10) m += ` <span class="orta">(Tel akortsuz görünüyor. Önce Akort ekranında akort etmen daha doğru sonuç verir.)</span>`;
+    $("i-adim").innerHTML = m + " Şimdi 12. perdeye bas, çal ve 2. ölçümü yap.";
+    $("i-olc2").disabled = false;
+  } else {
+    inton.on2 = r.cent;
+    const fark = inton.on2 - inton.bos;
+    inton.sonuclar[inton.tel] = { bos: inton.bos, on2: inton.on2, fark };
+    api.intonasyon_kaydet(inton.sonuclar);
+    $("i-adim").textContent = `${inton.tel}. tel ölçüldü.`;
+    $("i-sonuc").innerHTML = intonYorum(fark, true);
+    $("i-olc2").disabled = false;
+    intonTablo();
+  }
+}
+$("i-olc1").onclick = () => intonOlc(1);
+$("i-olc2").onclick = () => intonOlc(2);
+function fmt(c) { return (c > 0 ? "+" : "") + c.toFixed(1); }
+function intonYorum(fark, uzun) {
+  const a = Math.abs(fark);
+  if (a <= 3) return `<span class="iyi">✓ Mükemmel (${fmt(fark)} cent)</span>`;
+  if (a <= 6) return `<span class="iyi">İyi (${fmt(fark)} cent), ayar gerekmez</span>`;
+  const sinif = a <= 15 ? "orta" : "kotu";
+  const yon = fark > 0
+    ? "12. perde <b>tiz</b> çıkıyor → bu telin eşiğini (saddle) <b>saptan uzağa, gitarın arka ucuna doğru</b> kaydır (teli uzat)."
+    : "12. perde <b>pes</b> çıkıyor → bu telin eşiğini (saddle) <b>sapa doğru</b> kaydır (teli kısalt).";
+  return `<span class="${sinif}">${fmt(fark)} cent</span>` + (uzun ? `<div class="ipucu" style="margin-top:8px">${yon}<br>Eşik vidası köprüde, telin arkasındadır. Çeyrek tur çevir, teli yeniden akort et, tekrar ölç.</div>` : "");
+}
+function intonTablo() {
+  $("i-tablo").innerHTML = [6,5,4,3,2,1].map(t => {
+    const s = inton.sonuclar[t];
+    return `<tr><td>${t}. tel</td><td>${s ? fmt(s.bos) : "–"}</td><td>${s ? fmt(s.on2) : "–"}</td><td>${s ? fmt(s.fark) : "–"}</td><td>${s ? intonYorum(s.fark, false) : "–"}</td></tr>`;
+  }).join("");
+}
+
+// ---------------- AMFI ----------------
+const AMFI_VARS = { acik: true, mod: "distorsiyon", gain: 0.6, bas: 0, orta: 0, tiz: 0, seviye: 0.7, kapi_acik: true, kapi_esik_db: -60 };
+const AMFI_KAYDIRICI = [["m-gain", "gain", "yuzde"], ["m-bas", "bas", "db"], ["m-orta", "orta", "db"], ["m-tiz", "tiz", "db"], ["m-seviye", "seviye", "yuzde"],
+  ["m-kapi-esik", "kapi_esik_db", "db"], ["m-koro", "koro", "yuzde"], ["m-delay", "delay", "yuzde"], ["m-delay-ms", "delay_ms", "ms"],
+  ["m-delay-tekrar", "delay_tekrar", "yuzde"], ["m-yanki", "yanki", "yuzde"]];
+const AMFI_BICIM = { db: v => (v > 0 ? "+" : "") + v + " dB", yuzde: v => v === 0 ? "kapalı" : Math.round(v * 100) + "%", ms: v => Math.round(v) + " ms" };
+// Ekrandaki her sey G.ayar.amfi'yi gosterir
+function amfiYaz() {
+  const a = { ...G.amfiVars, ...(G.ayar.amfi || {}) };
+  $("m-acik").checked = a.acik; $("m-kapi").checked = a.kapi_acik;
+  AMFI_KAYDIRICI.forEach(([id, k, b]) => { $(id).value = a[k]; $(id + "-d").textContent = AMFI_BICIM[b](+a[k]); });
+  document.querySelectorAll("[data-mod]").forEach(b => b.classList.toggle("secili", b.dataset.mod === a.mod));
+  const kb = $("m-kabin"); kb.innerHTML = ""; G.kabinler.forEach(k => kb.add(new Option(k.ad, k.id))); kb.value = a.kabin; if (kb.selectedIndex < 0) kb.value = "4x12";
+  $("m-yanki-tur").value = a.yanki_tur;
+  const esit = (t) => Object.entries({ ...G.amfiVars, ...t }).every(([k, v]) => k === "acik" || a[k] === v);
+  const kutu = $("m-tonlar"); kutu.innerHTML = "";
+  const dugme = (ad, t, benim) => { const b = document.createElement("button"); b.className = "btn kucuk-btn" + (esit(t) ? " secili" : ""); b.textContent = ad;
+    b.onclick = () => amfiAyarla({ ...G.amfiVars, acik: true, seviye: a.seviye, ...t }, true); kutu.appendChild(b);
+    if (benim) { const s = document.createElement("button"); s.className = "btn kucuk-btn"; s.textContent = "×"; s.title = ad + " tonunu sil"; s.setAttribute("aria-label", s.title);
+      s.onclick = async () => { const r = await api.ton_sil(ad); if (r.ok) { G.ayar.tonlar = r.tonlar; amfiYaz(); } }; kutu.appendChild(s); } };
+  Object.entries(G.tonlar).forEach(([ad, t]) => dugme(ad, t, false));
+  Object.entries(G.ayar.tonlar || {}).forEach(([ad, t]) => dugme(ad, t, true));
+}
+function amfiAyarla(a, ciz) { G.ayar.amfi = { ...(G.ayar.amfi || {}), ...a }; const p = api.amfi_ayarla(a); if (ciz) amfiYaz(); return p; }
+function amfiKur() {
+  Object.entries(G.yankilar).forEach(([k, ad]) => $("m-yanki-tur").add(new Option(ad, k)));
+  AMFI_KAYDIRICI.forEach(([id, k, b]) => { const el = $(id);
+    el.oninput = () => { const v = +el.value; $(id + "-d").textContent = AMFI_BICIM[b](v); G.ayar.amfi = { ...(G.ayar.amfi || {}), [k]: v }; sirayla("amfi." + k, () => api.amfi_ayarla({ [k]: v })); };
+    el.onchange = amfiYaz; });
+  $("m-acik").onchange = () => amfiAyarla({ acik: $("m-acik").checked });
+  $("m-kapi").onchange = () => amfiAyarla({ kapi_acik: $("m-kapi").checked }, true);
+  document.querySelectorAll("[data-mod]").forEach(b => b.onclick = () => amfiAyarla({ mod: b.dataset.mod }, true));
+  $("m-kabin").onchange = () => amfiAyarla({ kabin: $("m-kabin").value }, true);
+  $("m-yanki-tur").onchange = () => amfiAyarla({ yanki_tur: $("m-yanki-tur").value }, true);
+  const mesaj = (m) => { const k = $("m-ton-mesaj"); k.textContent = m; clearTimeout(k._z); k._z = setTimeout(() => { k.textContent = ""; }, 5000); };
+  $("m-kabin-ekle").onclick = async () => { const r = await api.kabin_ekle(); if (!r.ok) return mesaj(r.hata); if (r.id) { G.kabinler = r.kabinler; amfiAyarla({ kabin: r.id }, true); } };
+  $("m-ton-kaydet").onclick = async () => { const r = await api.ton_kaydet($("m-ton-ad").value); if (!r.ok) return mesaj(r.hata);
+    G.ayar.tonlar = r.tonlar; $("m-ton-ad").value = ""; mesaj("Kaydedildi."); amfiYaz(); };
+  $("m-delay-tempo").onclick = () => { const bpm = T.doc && T.doc.bpm; if (!bpm) return mesaj("Önce bir şarkı aç."); 
+    let ms = 60000 / bpm * 0.75; while (ms > 700) ms /= 2; amfiAyarla({ delay_ms: Math.round(ms), delay: (G.ayar.amfi || {}).delay || 0.25 }, true); };
+  amfiYaz();
+  // dinleme
+  $("m-dinle").checked = G.ayar.dinle ?? true; $("m-ana").value = G.ayar.ana_ses ?? 0.8;
+  const anaYaz = () => $("m-ana-d").textContent = Math.round($("m-ana").value * 100) + "%"; anaYaz();
+  const dinle = () => { anaYaz(); sirayla("dinle", () => api.dinleme($("m-dinle").checked, +$("m-ana").value)); };
+  $("m-dinle").onchange = dinle; $("m-ana").oninput = dinle;
+}
+
+// ---------------- METRONOM ----------------
+let metroAcik = false;
+function metroKur() {
+  const m = { bpm: 90, olcu: 4, ses: 0.6, vurgu: true, ...(G.ayar.metronom || {}) };
+  $("t-bpm").value = m.bpm; $("t-bpm-d").textContent = m.bpm; $("t-olcu").value = m.olcu; $("t-ses").value = m.ses; $("t-vurgu").checked = m.vurgu;
+  vurusKutulari();
+  const bpmAyarla = (v) => { v = Math.max(30, Math.min(250, Math.round(v))); $("t-bpm").value = v; $("t-bpm-d").textContent = v; sirayla("bpm", () => api.metronom_ayarla({ bpm: v })); };
+  $("t-bpm").oninput = () => bpmAyarla(+$("t-bpm").value);
+  document.querySelectorAll("[data-bpm]").forEach(b => b.onclick = () => bpmAyarla(+$("t-bpm").value + +b.dataset.bpm));
+  $("t-olcu").onchange = () => { vurusKutulari(); api.metronom_ayarla({ olcu: +$("t-olcu").value }); };
+  $("t-ses").oninput = () => sirayla("metro.ses", () => api.metronom_ayarla({ ses: +$("t-ses").value }));
+  $("t-vurgu").onchange = () => api.metronom_ayarla({ vurgu: $("t-vurgu").checked });
+  $("t-ac").onclick = () => { metroAcik = !metroAcik; $("t-ac").textContent = metroAcik ? "■ Durdur" : "▶ Başlat"; api.metronom_ayarla({ acik: metroAcik }); };
+  let taplar = [];
+  $("t-tap").onclick = () => {
+    const t = performance.now(); taplar = taplar.filter(x => t - x < 2500); taplar.push(t);
+    if (taplar.length >= 3) { const ara = (taplar[taplar.length - 1] - taplar[0]) / (taplar.length - 1); bpmAyarla(60000 / ara); }
+  };
+}
+function vurusKutulari() {
+  $("t-vuruslar").innerHTML = Array.from({ length: +$("t-olcu").value }, (_, i) => `<div class="vurus" id="v-${i}"></div>`).join("");
+}
+function metroCiz(m) {
+  const yanan = m && m.acik && m.once_ms < 150 ? m.vurus : -1;
+  document.querySelectorAll(".vurus").forEach((v, i) => { v.classList.toggle("yanik", i === yanan); v.classList.toggle("ilk", i === 0); });
+}
+
+// ---------------- GUNCELLEME ----------------
+async function guncellemeBak() {
+  const r = await api.guncelleme_kontrol(); if (!r.ok || !r.var) return;
+  $("gn-ad").textContent = `Yeni sürüm hazır: ${r.surum}`; $("gn-notlar").textContent = (r.notlar || []).join(" • "); $("gn-serit").classList.remove("gizli");
+  $("gn-sonra").onclick = () => $("gn-serit").classList.add("gizli");
+  $("gn-kur").onclick = async () => { const b = $("gn-kur"); b.disabled = true; b.textContent = "Güncelleniyor...";
+    const s = await api.guncelleme_kur(); b.disabled = false;
+    if (!s.ok) { b.textContent = "Tekrar dene"; $("gn-notlar").textContent = s.hata; return; }
+    $("gn-ad").textContent = `${s.surum} kuruldu`; $("gn-sonra").classList.add("gizli");
+    if (s.kur_gerekli) { b.classList.add("gizli"); $("gn-notlar").textContent = "Bu sürüm yeni bir paket istiyor: uygulamayı kapat ve klasördeki kur.bat'a bir kez çift tıkla."; return; }
+    $("gn-notlar").textContent = "Yeni sürüm, uygulama yeniden açılınca çalışır."; b.textContent = "Yeniden başlat"; b.onclick = () => api.yeniden_baslat(); };
+}
+
+// ---------------- ALISTIRMA ----------------
+const SEVIYE_AD = { 1: "Başlangıç", 2: "Orta", 3: "İleri" };
+function alistirmaKur() {
+  const A = G.al, kutu = $("al-liste"); kutu.innerHTML = "";
+  const secim = { kok: A.kokler && A.kokler.map((ad, i) => [i, ad]), gam: Object.entries(A.gamlar || {}), ritim: Object.entries(A.ritimler || {}), gecis: Object.entries(A.gecisler || {}),
+    poz: [1, 3, 5, 7, 9].map(p => [p, p + ". perdeden"]) };
+  const ETIKET = { kok: "Kök nota", gam: "Gam", ritim: "Ritim", gecis: "Akorlar", poz: "Yer", kutu: "Pozisyon" };
+  for (const kat of [...new Set(A.katalog.map(k => k.kategori))]) {
+    const h = document.createElement("div"); h.className = "al-bolum"; h.textContent = kat; kutu.appendChild(h);
+    const iz = document.createElement("div"); iz.className = "al-izgara"; kutu.appendChild(iz);
+    for (const k of A.katalog.filter(x => x.kategori === kat)) {
+      const kart = document.createElement("div"); kart.className = "al-kart"; kart.dataset.al = k.id;
+      kart.innerHTML = `<h3>${escapeHtml(k.ad)}</h3><div class="kucuk">${SEVIYE_AD[k.seviye]}</div><div class="kucuk">${escapeHtml(k.aciklama)}</div><div class="sec"></div>
+        <div class="tempo"><input type="number" class="bpm" min="30" max="250" value="${k.bpm}" aria-label="Başlangıç temposu"> <span class="kucuk">→</span>
+          <input type="number" class="hedef" min="30" max="250" value="${k.hedef}" aria-label="Hedef tempo"> <span class="kucuk">BPM</span>
+          <button class="btn ana kucuk-btn" style="margin-left:auto">Başla</button></div>`;
+      const ayar = { ...k.ayar }, sk = kart.querySelector(".sec");
+      const doldur = () => { sk.innerHTML = ""; for (const q of ["kok", "gam", "kutu", "gecis", "poz", "ritim"]) if (q in ayar) {
+        const s = document.createElement("select"); s.setAttribute("aria-label", ETIKET[q]); s.style.marginTop = "5px";
+        const liste = q === "kutu" ? Array.from({ length: (A.kutu_sayisi || {})[ayar.gam] || 5 }, (_, i) => [i + 1, (i + 1) + ". pozisyon"]) : secim[q] || [];
+        liste.forEach(([v, ad]) => s.add(new Option(ad, v))); s.value = ayar[q]; if (s.selectedIndex < 0) { s.selectedIndex = 0; ayar[q] = s.value; }
+        s.onchange = () => { ayar[q] = ["kok", "kutu", "poz"].includes(q) ? +s.value : s.value; if (q === "gam") doldur(); }; sk.appendChild(s); } };
+      doldur();
+      kart.querySelector("button").onclick = async (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = "Hazırlanıyor...";
+        planBirak(); await alistirmaAc(() => api.alistirma_baslat({ id: k.id, ayar, bpm: +kart.querySelector(".bpm").value || k.bpm, hedef: +kart.querySelector(".hedef").value || k.hedef, merdiven: true }));
+        b.disabled = false; b.textContent = "Başla"; };
+      iz.appendChild(kart);
+    }
+  }
+  const P = G.ayar.plan || {}; if (P.dakika) $("pl-dakika").value = P.dakika; if (P.seviye) $("pl-seviye").value = P.seviye;
+  $("pl-dakika").onchange = $("pl-seviye").onchange = () => planYenile(false);
+  $("pl-yenile").onclick = () => planYenile(true);
+  $("pl-basla").onclick = () => { const p = PL.plan; if (!p) return; let i = p.adimlar.findIndex((_, k) => !p.bitti.includes(k)); planAdim(i < 0 ? 0 : i); };
+  $("pl-sonraki").onclick = () => planSonraki(true);
+  $("pl-bitir").onclick = () => planBirak(true);
+  document.querySelector('nav button[data-sekme="alistirma"]').addEventListener("click", () => { if (PL.i === null) planYenile(false); });
+  setInterval(planTik, 1000);
+}
+function alHata(m) { $("al-hata").style.display = m ? "block" : "none"; $("al-hata").textContent = m || ""; }
+async function alistirmaAc(is) {
+  const r = await is(); alHata(r.ok ? null : r.hata); if (!r.ok) { sekmeAc("alistirma"); return false; }
+  O.yukluId = null; await listeYenile(); sekmeAc("tab"); return true;
+}
+// Gunluk calisma: PL.i = suren adim (yoksa null), PL.kalan = saniye
+const PL = { plan: null, i: null, kalan: 0 };
+async function planYenile(yenile) {
+  const r = await api.plan_al(yenile, +$("pl-dakika").value, +$("pl-seviye").value); if (!r.ok) return alHata(r.hata);
+  PL.plan = r.plan; planCiz();
+}
+function planCiz() {
+  const p = PL.plan; if (!p) return;
+  $("pl-adimlar").innerHTML = p.adimlar.map((x, i) => `<div class="plan-adim ${p.bitti.includes(i) ? "bitti" : ""}"><span class="no">${p.bitti.includes(i) ? "✓" : i + 1}</span>
+    <div><b class="ad">${escapeHtml(x.baslik)}: ${escapeHtml(x.ad)}</b><div class="kucuk">${escapeHtml(x.aciklama)}</div></div>
+    <span class="kucuk">${fmtZaman(x.sn)}</span><button class="btn kucuk-btn" onclick="planAdim(${i})">${p.bitti.includes(i) ? "Tekrar" : "Başla"}</button></div>`).join("");
+  const tam = p.bitti.length >= p.adimlar.length;
+  $("pl-basla").textContent = tam ? "✓ Bugünkü çalışma bitti" : p.bitti.length ? "▶ Kaldığın yerden devam et" : "▶ Çalışmaya başla";
+}
+async function planAdim(i) {
+  const p = PL.plan, x = p && p.adimlar[i]; if (!x) return;
+  if (!await alistirmaAc(() => api.plan_adim(i))) return;
+  PL.i = i; PL.kalan = x.sn;
+  $("pl-ad").textContent = `${i + 1}/${p.adimlar.length} ${x.baslik}: ${x.ad}`; $("pl-aciklama").textContent = x.aciklama;
+  $("pl-sonraki").textContent = i + 1 < p.adimlar.length ? "Sonraki adım" : "Bitir";
+  $("pl-serit").classList.remove("gizli"); $("pl-sure").textContent = fmtZaman(PL.kalan);
+}
+function planTik() {
+  if (PL.i === null) return;
+  const d = G.durum || {}, caliyor = (d.calar && d.calar.caliyor) || (d.calisiyor && d.vurus_once_ms !== null && d.vurus_once_ms < 4000);
+  if (caliyor) PL.kalan--;
+  $("pl-sure").textContent = fmtZaman(Math.max(0, PL.kalan)); $("pl-sure").style.color = caliyor ? "var(--accent)" : "var(--dim)";
+  if (PL.kalan <= 0) planSonraki(false);
+}
+async function planSonraki(atladi) {
+  const i = PL.i, p = PL.plan; if (i === null) return; PL.i = null;
+  await api.calar_oynat(false);
+  if (!atladi || PL.kalan < p.adimlar[i].sn * 0.5) { const r = await api.plan_bitti(i); if (r.ok) PL.plan = r.plan; planCiz(); }
+  if (i + 1 < p.adimlar.length) return planAdim(i + 1);
+  $("pl-serit").classList.add("gizli"); sekmeAc("alistirma");
+}
+function planBirak(durdur) { if (PL.i === null) return; PL.i = null; $("pl-serit").classList.add("gizli"); if (durdur) { api.calar_oynat(false); sekmeAc("alistirma"); } planCiz(); }
+
+// ---------------- SARKILAR ----------------
+const fmtZaman = (s, ondalik) => { s = Math.max(0, s || 0); if (ondalik) s = Math.round(s * 10) / 10; const m = Math.floor(s / 60), r = s - m * 60;
+  return m + ":" + (ondalik ? r.toFixed(1).padStart(4, "0") : String(Math.floor(r)).padStart(2, "0")); };
+let O = { yukluId: null, bilgi: null, durum: null, sonListe: 0, aktifIs: false };
+
+function sarkiKur() {
+  $("k-ekle").onclick = () => sarkiEkle(true);
+  $("k-ekle-duz").onclick = () => sarkiEkle(false);
+  [50, 60, 70, 75, 80, 90, 100].forEach(h => {
+    const b = document.createElement("button"); b.className = "btn kucuk-btn"; b.textContent = "%" + h; b.dataset.hiz = h;
+    b.onclick = () => hizAyarla(h, true); $("o-hizlar").appendChild(b); $("o-hizlar").append(" ");
+  });
+  $("o-hiz").oninput = () => hizAyarla(+$("o-hiz").value, false);
+  $("o-hiz").onchange = () => hizAyarla(+$("o-hiz").value, true);
+  $("o-oynat").onclick = () => api.calar_oynat(null);
+  $("o-basa").onclick = basaDon;
+  $("o-geri").onclick = () => git(Math.max(0, (O.durum?.konum || 0) - 5));
+  $("o-ileri").onclick = () => git((O.durum?.konum || 0) + 5);
+  $("o-a").onclick = () => donguNokta("a");
+  $("o-b").onclick = () => donguNokta("b");
+  $("o-dongu").onclick = () => donguAyarla({ acik: !O.durum?.dongu?.acik });
+  $("o-dongu-sil").onclick = () => donguAyarla({ acik: false, a: 0, b: 0 });
+  $("x-gitarsiz").onclick = () => mikserHazir("gitarsiz");
+  $("x-sadece-gitar").onclick = () => mikserHazir("sadece");
+  $("x-hepsi").onclick = () => mikserHazir("hepsi");
+  $("x-ana").oninput = () => { $("x-ana-d").textContent = Math.round($("x-ana").value * 100) + "%"; sirayla("ana", () => api.calar_ayarla({ ana: +$("x-ana").value }, false)); };
+  $("x-ana").onchange = () => sirayla("ana", () => api.calar_ayarla({ ana: +$("x-ana").value }, true));
+  dalgaFareKur();
+  window.addEventListener("resize", dalgaCiz);
+  document.addEventListener("keydown", kisayol);
+  listeYenile();
+  setInterval(() => { if (O.aktifIs || $("s-sarki").classList.contains("secili")) listeYenile(); }, 1000);
+  // Son acilan sarkiyi tekrar ac
+  if (G.ayar.son_sarki) Promise.resolve(api.sarki_ac(G.ayar.son_sarki)).catch(() => {});
+}
+
+async function sarkiEkle(ayir) {
+  $("k-hata").style.display = "none";
+  const r = await api.sarki_ekle(ayir);
+  if (!r.ok) { $("k-hata").style.display = "block"; $("k-hata").textContent = r.hata; return; }
+  if (r.atlanan && r.atlanan.length) { $("k-hata").style.display = "block"; $("k-hata").textContent = "Desteklenmeyen dosya atlandı: " + r.atlanan.join(", "); }
+  listeYenile();
+}
+
+const DURUM_TR = { hazir: "✓ Hazır", bekliyor: "Sırada", ayriliyor: "Ayrılıyor", hata: "Hata", yarim: "Yarım kaldı", iptal: "İptal edildi" };
+const ASAMA_TR = { basliyor: "başlıyor", okunuyor: "dosya okunuyor", model: "model yükleniyor", ayriliyor: "ayrılıyor", kaydediliyor: "kaydediliyor" };
+async function listeYenile() {
+  const r = await api.sarkilar(); if (!r.ok) return;
+  O.liste = r.sarkilar;
+  O.aktifIs = r.sarkilar.some(s => ["ayriliyor", "bekliyor"].includes(s.durum) || ["cikariliyor", "bekliyor"].includes(s.nota_durum));
+  const tb = $("k-liste");
+  if (O.adDuzen) return;                              // ad yazilirken satiri yeniden cizme
+  const sarkilar = r.sarkilar.filter(s => s.tur !== "alistirma");
+  if (!sarkilar.length) { O.listeHtml = ""; tb.innerHTML = `<tr><td colspan="4" class="kucuk">Henüz şarkı yok. "Şarkı ekle"ye bas.</td></tr>`; return; }
+  const html = sarkilar.map(s => {
+    let durum = DURUM_TR[s.durum] || s.durum, sinif = s.durum === "hazir" ? "iyi" : s.durum === "hata" ? "kotu" : "";
+    if (s.durum === "ayriliyor") {
+      const y = Math.round((s.ilerleme || 0) * 100);
+      durum = `<span class="ilerleme"><div style="width:${y}%"></div></span>%${y} <span class="kucuk">${ASAMA_TR[s.asama] || ""}</span>`
+        + (s.uyari ? `<div class="kucuk orta">${escapeHtml(s.uyari)}</div>` : "");
+    }
+    if (s.durum === "hata") durum += `<div class="kucuk">${escapeHtml(s.hata || "")}</div>`;
+    if (s.durum === "hazir" && s.parcalar && Object.keys(s.parcalar).length === 1) durum += ` <span class="kucuk">(ayrılmadı)</span>`;
+    if (s.durum === "hazir") {
+      if (s.nota_durum === "cikariliyor") durum += `<div class="kucuk dinliyor">♪ notalar çıkarılıyor %${Math.round((s.ilerleme || 0) * 100)}</div>`;
+      else if (s.nota_durum === "bekliyor") durum += `<div class="kucuk">♪ nota çıkarma sırada</div>`;
+      else if (s.nota_durum === "hazir") durum += `<div class="kucuk">♪ ${s.nota_sayisi ?? 0} nota, ${s.bpm ? Math.round(s.bpm) + " BPM" : ""}</div>`;
+      else if (s.nota_durum === "hata") durum += `<div class="kucuk kotu">♪ nota çıkarılamadı</div>`;
+    }
+    const btn = [];
+    if (s.durum === "hazir") btn.push(`<button class="btn ${O.yukluId === s.id ? "secili" : "ana"} kucuk-btn" onclick="sarkiAc('${s.id}')">${O.yukluId === s.id ? "Açık" : "Aç"}</button>`);
+    if (s.durum === "ayriliyor" || s.durum === "bekliyor") btn.push(`<button class="btn kucuk-btn" onclick="api.sarki_iptal('${s.id}').then(listeYenile)">İptal</button>`);
+    if (["hata", "yarim", "iptal"].includes(s.durum)) {
+      btn.push(`<button class="btn kucuk-btn" onclick="api.sarki_tekrar('${s.id}', null).then(listeYenile)">Tekrar dene</button>`);
+      btn.push(`<button class="btn kucuk-btn" onclick="api.sarki_tekrar('${s.id}', false).then(listeYenile)">Ayırmadan ekle</button>`);
+    }
+    btn.push(`<button class="btn kucuk-btn" onclick="sarkiAdDuzenle('${s.id}', this)">Ad</button>`);
+    const onay = O.silOnay && O.silOnay.id === s.id && performance.now() < O.silOnay.son;
+    btn.push(`<button class="btn kucuk-btn ${onay ? "m-acik" : ""}" onclick="sarkiSil('${s.id}')">${onay ? "Emin misin?" : "Sil"}</button>`);
+    return `<tr class="sarki-satir"><td>${escapeHtml(s.ad)}</td><td class="${sinif}">${durum}</td><td>${s.sure ? fmtZaman(s.sure) : "–"}</td><td>${btn.join(" ")}</td></tr>`;
+  }).join("");
+  if (html !== O.listeHtml) { O.listeHtml = html; tb.innerHTML = html; }     // degismediyse dokunma: tiklama kaybolmasin
+}
+function escapeHtml(t) { return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function sarkiHata(m) { $("k-hata").style.display = m ? "block" : "none"; $("k-hata").textContent = m || ""; }
+async function sarkiAc(id) { const r = await api.sarki_ac(id); sarkiHata(r.ok ? null : r.hata); if (r.ok) sekmeAc("tab"); O.yukluId = null; }
+async function sarkiSil(id) {
+  if (!(O.silOnay && O.silOnay.id === id && performance.now() < O.silOnay.son)) {
+    O.silOnay = { id, son: performance.now() + 4000 }; setTimeout(listeYenile, 4050); return listeYenile(); }
+  O.silOnay = null; const r = await api.sarki_sil(id); sarkiHata(r.ok ? null : r.hata); listeYenile();
+}
+function sarkiAdDuzenle(id, b) {
+  const td = b.closest("tr").firstElementChild, eski = (O.liste.find(x => x.id === id) || {}).ad || "";
+  O.adDuzen = id; O.listeHtml = null;
+  td.innerHTML = `<input type="text" maxlength="120" style="width:100%"> <div class="kucuk">"Grup - Şarkı" biçiminde yaz. Enter: kaydet, Esc: vazgeç</div>`;
+  const g = td.querySelector("input"); g.value = eski; g.focus(); g.select();
+  const bitir = async (kaydet) => { if (O.adDuzen !== id) return; O.adDuzen = null;
+    if (kaydet && g.value.trim() && g.value.trim() !== eski) { const r = await api.sarki_adlandir(id, g.value); sarkiHata(r.ok ? null : r.hata); }
+    listeYenile(); };
+  g.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") bitir(true); else if (e.key === "Escape") bitir(false); };
+  g.onblur = () => bitir(true);
+}
+
+async function calarCiz(c, sesAcik) {
+  O.durum = c;
+  const var_ = !!c.sarki_id;
+  $("o-bos").classList.toggle("gizli", var_);
+  $("o-icerik").classList.toggle("gizli", !var_);
+  $("x-kart").classList.toggle("gizli", !(var_ && c.hazir));
+  if (!var_) return;
+  if (c.hata) { $("o-yukleniyor").innerHTML = `<span class="kotu">Yüklenemedi: ${escapeHtml(c.hata)}</span>`; return; }
+  $("o-yukleniyor").innerHTML = c.yukleniyor ? `<span class="dinliyor">Şarkı yükleniyor...</span>` : (!sesAcik ? `<span class="orta">Ses kapalı: Ses kartı ekranından sesi başlat.</span>` : "");
+  if (c.hazir && O.yukluId !== c.sarki_id) {
+    O.yukluId = c.sarki_id;
+    const b = await api.calar_bilgi(); if (!b.ok) { O.yukluId = null; return; }
+    O.bilgi = b; mikserCiz(b); listeYenile();
+  }
+  const ad = (O.liste || []).find(x => x.id === c.sarki_id)?.ad;
+  if (ad) $("o-baslik").textContent = ad;
+  if (!c.hazir) return;
+  $("o-oynat").textContent = c.caliyor ? "❚❚ Duraklat" : "▶ Oynat";
+  $("o-zaman").textContent = `${fmtZaman(c.konum, true)} / ${fmtZaman(c.uzunluk)}`;
+  const h = Math.round(c.hiz * 100);
+  if (document.activeElement !== $("o-hiz")) { $("o-hiz").value = h; $("o-hiz-d").textContent = "%" + h; }
+  document.querySelectorAll("#o-hizlar button").forEach(b => b.classList.toggle("secili", +b.dataset.hiz === h));
+  const d = c.dongu;
+  $("o-dongu").textContent = d.acik ? "⟳ Döngü açık" : "⟳ Döngü kapalı";
+  $("o-dongu").classList.toggle("secili", d.acik);
+  $("o-dongu-d").textContent = d.b > d.a ? `${fmtZaman(d.a, true)} → ${fmtZaman(d.b, true)}` : d.a > 0 ? `A = ${fmtZaman(d.a, true)}, şimdi B'yi seç` : "";
+  mikserDurum(c.karisim);
+  dalgaCiz();
+}
+// M / S dugmeleri, "Gitarsiz" ve "Tab sesi" hep gercek durumu gosterir (tek kaynak: oynatici)
+function mikserDurum(k) {
+  if (!k) return;
+  document.querySelectorAll(".mikser-satir").forEach(sat => { const d = k[sat.dataset.ad]; if (!d) return;
+    sat.querySelector('[data-tur="sessiz"]').classList.toggle("m-acik", d[0]); sat.querySelector('[data-tur="solo"]').classList.toggle("s-acik", d[1]); });
+  const g = !!(k.guitar && k.guitar[0]), t = !!(k.tab && !k.tab[0]);
+  if (g !== T.gitarsiz || t !== T.tabSes) { T.gitarsiz = g; T.tabSes = t; tabDugmeler(); }
+  $("x-gitarsiz").classList.toggle("gizli", !k.guitar); $("x-sadece-gitar").classList.toggle("gizli", !k.guitar);
+}
+
+function hizAyarla(h, kaydet) { $("o-hiz").value = h; $("o-hiz-d").textContent = "%" + h; sirayla("hiz", () => api.calar_ayarla({ hiz: h / 100 }, kaydet)); }
+function donguAyarla(d) { api.calar_ayarla({ dongu: d }, true); }
+function donguNokta(n) {
+  const c = O.durum; if (!c || !c.hazir) return;
+  const t = simdikiKonum(); let { a, b } = c.dongu;
+  if (n === "a") { a = t; if (b < a + 0.2) b = a; }          // eski B geride kaldi: B yeniden secilecek
+  else if (t < a) { b = a; a = t; }                          // B, A'dan once secildi: yer degistir
+  else b = t;
+  donguAyarla({ a, b, acik: b - a >= 0.2 });
+}
+function basaDon() { const d = O.durum?.dongu; git(d && d.acik ? d.a : 0); }
+
+function mikserCiz(b) {
+  $("x-satirlar").innerHTML = b.parcalar.filter(p => p.ad !== "tab").map(p => `
+    <div class="mikser-satir" data-ad="${p.ad}">
+      <span class="ad">${p.tr}${p.seviye_db < -45 ? "<small>neredeyse boş</small>" : ""}</span>
+      <input type="range" min="0" max="1.5" step="0.01" value="${p.ses}">
+      <span class="deger">${Math.round(p.ses * 100)}%</span>
+      <button class="btn kucuk-btn ${p.sessiz ? "m-acik" : ""}" data-tur="sessiz">M</button>
+      <button class="btn kucuk-btn ${p.solo ? "s-acik" : ""}" data-tur="solo">S</button>
+    </div>`).join("");
+  document.querySelectorAll(".mikser-satir").forEach(sat => {
+    const ad = sat.dataset.ad, r = sat.querySelector("input"), dg = sat.querySelector(".deger");
+    const gonder = (kaydet) => sirayla("ses." + ad, () => api.calar_ayarla({ parcalar: { [ad]: { ses: +r.value } } }, kaydet));
+    r.oninput = () => { dg.textContent = Math.round(r.value * 100) + "%"; gonder(false); };
+    r.onchange = () => gonder(true);
+    sat.querySelectorAll("button").forEach(btn => btn.onclick = () => {
+      const tur = btn.dataset.tur, yeni = !btn.classList.contains(tur === "sessiz" ? "m-acik" : "s-acik");
+      btn.classList.toggle(tur === "sessiz" ? "m-acik" : "s-acik", yeni);
+      api.calar_ayarla({ parcalar: { [ad]: { [tur]: yeni } } }, true);
+    });
+  });
+  $("x-ana").value = b.ayar.ana; $("x-ana-d").textContent = Math.round(b.ayar.ana * 100) + "%";
+}
+async function mikserHazir(tur) {
+  if (!O.bilgi) return;
+  const p = {};
+  O.bilgi.parcalar.filter(x => x.ad !== "tab").forEach(x => {
+    const gitar = x.ad === "guitar";
+    p[x.ad] = { solo: false, sessiz: tur === "gitarsiz" ? gitar : tur === "sadece" ? !gitar : false };
+  });
+  await api.calar_ayarla({ parcalar: p }, true);
+  O.bilgi = await api.calar_bilgi(); mikserCiz(O.bilgi);
+}
+
+// Dalga formu: tikla = git, surukle = dongu sec
+let surukle = null;
+function dalgaFareKur() {
+  const cv = $("o-dalga");
+  const zaman = (e) => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (O.durum?.uzunluk || 0); };
+  cv.onmousedown = (e) => { surukle = { bas: zaman(e), x: e.clientX, son: zaman(e) }; };
+  window.addEventListener("mousemove", (e) => { if (surukle) { surukle.son = zaman(e); dalgaCiz(); } });
+  window.addEventListener("mouseup", (e) => {
+    if (!surukle) return;
+    const s = surukle; surukle = null;
+    if (Math.abs(e.clientX - s.x) < 5) git(s.bas);
+    else { const a = Math.min(s.bas, s.son), b = Math.max(s.bas, s.son); donguAyarla({ acik: true, a, b }); git(a); }
+  });
+}
+function dalgaCiz() {
+  const cv = $("o-dalga"), b = O.bilgi, c = O.durum; if (!b || !c || !b.dalga || !cv.clientWidth) return;
+  const x = hazirla(cv), w = cv.clientWidth, h = cv.clientHeight;
+  const L = c.uzunluk || 1, px = (t) => t / L * w;
+  // dongu bolgesi
+  let da = c.dongu.a, db = c.dongu.b, dAcik = c.dongu.acik;
+  if (surukle) { da = Math.min(surukle.bas, surukle.son); db = Math.max(surukle.bas, surukle.son); dAcik = true; }
+  if (db > da) { x.fillStyle = dAcik ? "rgba(242,163,58,.18)" : "rgba(154,161,173,.10)"; x.fillRect(px(da), 0, px(db) - px(da), h);
+    x.fillStyle = "#f2a33a"; x.fillRect(px(da), 0, 1.5, h); x.fillRect(px(db) - 1.5, 0, 1.5, h);
+    x.font = "11px Segoe UI"; x.fillText("A", px(da) + 4, 12); x.fillText("B", px(db) - 12, 12); }
+  else if (da > 0) { x.fillStyle = "#f2a33a"; x.fillRect(px(da), 0, 1.5, h); x.font = "11px Segoe UI"; x.fillText("A", px(da) + 4, 12); }
+  // dalga
+  const n = b.dalga.length, oyn = px(c.konum);
+  for (let i = 0; i < w; i++) {
+    const v = b.dalga[Math.floor(i / w * n)] || 0, y = v * (h / 2 - 4);
+    x.fillStyle = i < oyn ? "#c9a56a" : "#4a4034"; x.fillRect(i, h / 2 - y, 1, y * 2 + 1);
+  }
+  x.fillStyle = "#fff"; x.fillRect(oyn - 1, 0, 2, h);
+}
+function kisayol(e) {
+  if (!$("s-sarki").classList.contains("secili") || !O.durum?.hazir) return;
+  if (!kisayolSerbest(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (e.key === " ") { e.preventDefault(); document.activeElement.blur(); api.calar_oynat(null); }
+  else if (e.key === "ArrowLeft") git(Math.max(0, O.durum.konum - 5));
+  else if (e.key === "ArrowRight") git(O.durum.konum + 5);
+  else if (k === "a") donguNokta("a");
+  else if (k === "b") donguNokta("b");
+  else if (k === "l") donguAyarla({ acik: !O.durum.dongu.acik });
+  else if (e.key === "Home") basaDon();
+}
+</script>
+</body>
+</html>

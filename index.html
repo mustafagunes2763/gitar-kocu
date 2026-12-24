@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gitar Koçu</title>
+<meta name="description" content="Şarkını parçalarına ayırır, tabını çıkarır, sen çalarken dinleyip puan verir. Windows için ücretsiz elektro gitar çalışma uygulaması.">
+<meta property="og:title" content="Gitar Koçu">
+<meta property="og:description" content="Şarkını parçalarına ayırır, tabını çıkarır, sen çalarken dinleyip puan verir.">
+<meta property="og:image" content="gorsel/cal.jpg">
+<meta name="theme-color" content="#14110d">
+<link rel="icon" href="GitarKocu/arayuz/logo_varsayilan.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #14110d; --panel: #1b1611; --line: #33291e; --text: #f3ead9; --dim: #b8aa90; --amber: #f2a33a; --amber-yazi: #1a1205; --good: #4cc38a;
+          --baslik: "Barlow Condensed", "Arial Narrow", sans-serif; --govde: Barlow, "Segoe UI", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--text); font: 17px/1.6 var(--govde); background: radial-gradient(1100px 620px at 50% -140px, #46311a 0%, rgba(70,49,26,0) 70%), var(--bg); }
+  .en { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  h1, h2 { font-family: var(--baslik); font-weight: 700; line-height: 1; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(56px, 11vw, 124px); letter-spacing: -.5px; }
+  h2 { font-size: clamp(32px, 5vw, 48px); margin-bottom: 22px; }
+  p { margin: 0 0 14px; max-width: 62ch; }
+  a { color: var(--amber); }
+  :focus-visible { outline: 3px solid #6fb3e0; outline-offset: 3px; border-radius: 6px; }
+  header { padding: 72px 0 0; }
+  .giris { font-size: clamp(19px, 2.4vw, 24px); line-height: 1.45; margin: 18px 0 30px; max-width: 34ch; }
+  .dugmeler { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .dugme { display: inline-block; padding: 15px 26px; border-radius: 30px; font-weight: 600; font-size: 18px; text-decoration: none; border: 1px solid var(--amber); }
+  .dugme.ana { background: var(--amber); color: var(--amber-yazi); }
+  .dugme.ana:hover { background: #ffb754; }
+  .dugme.ikinci { color: var(--text); border-color: #6b5a44; }
+  .dugme.ikinci:hover { border-color: var(--amber); }
+  .surum { font-size: 15px; color: var(--dim); margin-top: 14px; }
+  #tab { display: block; width: 100%; height: 178px; margin: 44px 0 0; }
+  .ekran { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+  section.en { padding-top: 84px; }
+  .ozellik { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px 48px; align-items: start; }
+  dl { margin: 0; }
+  dt { font-weight: 600; font-size: 19px; margin-top: 20px; }
+  dt:first-child { margin-top: 0; }
+  dd { margin: 2px 0 0; color: var(--dim); }
+  ol { margin: 0; padding: 0; list-style: none; counter-reset: a; display: grid; gap: 18px; max-width: 760px; }
+  ol li { counter-increment: a; display: grid; grid-template-columns: 44px 1fr; }
+  ol li::before { content: counter(a); font-family: var(--baslik); font-weight: 700; font-size: 34px; line-height: 1; color: var(--amber); }
+  .kutu { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; margin-top: 28px; max-width: 760px; }
+  .kutu p:last-child { margin-bottom: 0; }
+  ul { margin: 0; padding-left: 20px; max-width: 66ch; }
+  li + li { margin-top: 8px; }
+  footer { margin-top: 90px; border-top: 1px solid var(--line); padding: 26px 0 50px; color: var(--dim); font-size: 15px; }
+  @media (max-width: 820px) { .ozellik { grid-template-columns: 1fr; } .ozellik .ekran { order: -1; } header { padding-top: 48px; } section.en { padding-top: 64px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="en">
+    <h1>Gitar Koçu</h1>
+    <p class="giris">Şarkını parçalarına ayırır, tabını çıkarır, sen çalarken dinleyip puan verir.</p>
+    <div class="dugmeler">
+      <a class="dugme ana" id="indir" href="GitarKocu.zip" download>Windows için indir</a>
+      <a class="dugme ikinci" href="demo.html">Tarayıcıda dene</a>
+    </div>
+    <div class="surum" id="surum">Ücretsiz. Windows 10 ve 11.</div>
+  </div>
+  <canvas id="tab" aria-hidden="true"></canvas>
+</header>
+<main>
+  <div class="en" style="padding-top:34px"><img class="ekran" src="gorsel/cal.jpg" width="1366" height="768" alt="Çal ekranı: kayan tab, dalga formu, gitar sapı ve %86 skor"></div>
+
+  <section class="en" id="ozellikler">
+    <h2>Şarkını ekle, gerisi hazırlanır</h2>
+    <div class="ozellik">
+      <dl>
+        <dt>Altı parça</dt><dd>Davul, bas, vokal, gitar, piyano ve diğerleri ayrılır. Gitarı kapatıp yerine sen çalarsın.</dd>
+        <dt>Kayan tab</dt><dd>Notalar ve tempo şarkıdan çıkarılır. Guitar Pro ya da MusicXML dosyan varsa onu da açar.</dd>
+        <dt>Dinleyen puanlama</dt><dd>Doğru mu, erken mi, geç mi söyler. İstersen doğru notayı çalana kadar şarkı bekler.</dd>
+        <dt>Bozulmadan yavaşlatma</dt><dd>Zor bölümü döngüye al, yavaş başla. İyi çaldıkça hız kendiliğinden artar.</dd>
+      </dl>
+      <img class="ekran" src="gorsel/alistirma.jpg" width="1366" height="768" loading="lazy" alt="Alıştırma ekranı: günün çalışma planı ve alıştırma listesi">
+    </div>
+  </section>
+
+  <section class="en">
+    <h2>Her gün 15 dakika</h2>
+    <div class="ozellik">
+      <dl>
+        <dt>Hazır günlük çalışma</dt><dd>Isınma, bir teknik, şarkının en çok zorlandığın ölçüleri ve baştan sona çalma.</dd>
+        <dt>On bir alıştırma</dt><dd>Gamlar, akor geçişi, penalama, çekiç ve çekme, bend. Başlangıç ve hedef tempoyu sen seçersin.</dd>
+        <dt>Amfi kulaklığında</dt><dd>Temizden metale hazır tonlar, kabin, delay ve reverb.</dd>
+        <dt>Akort ve ton</dt><dd>Akort aleti, intonasyon testi, metronom. Şarkının akordunu bulur, istersen yarım ses kaydırır.</dd>
+      </dl>
+      <img class="ekran" src="gorsel/amfi.jpg" width="1366" height="768" loading="lazy" alt="Amfi ekranı: hazır tonlar, gain, kabin ve efekt ayarları">
+    </div>
+  </section>
+
+  <section class="en" id="kurulum">
+    <h2>Kurulum</h2>
+    <ol>
+      <li><div><b>Ses kartının sürücüsünü kur.</b> Gitarı bilgisayara bağlayan ses kartının ASIO sürücüsü gerekir. Program MiniFuse 1 ile hazırlandı.</div></li>
+      <li><div><b>İndir ve ayıkla.</b> <a href="GitarKocu.zip" download>GitarKocu.zip</a> dosyasına sağ tıkla, "Tümünü ayıkla" de.</div></li>
+      <li><div><b>kur.bat dosyasına çift tıkla.</b> İnternetten yaklaşık 3-4 GB paket indirir, 15-30 dakika sürebilir. Python'u kurup kapanmanı isterse kur.bat'a bir kez daha tıkla.</div></li>
+      <li><div><b>Masaüstündeki Gitar Koçu simgesiyle aç.</b> Ses kartı ekranında kartını seç, "Sesi Başlat"a bas.</div></li>
+    </ol>
+    <div class="kutu"><p><b>Zaten kurulu mu?</b> Uygulama açılınca yeni sürümü kendisi haber verir, "Güncelle"ye basman yeter. Eski bir sürümde bu düğme yoksa zip'i indirip ayıkla ve içindeki guncelle.bat'a çift tıkla. Şarkıların ve ayarların silinmez.</p></div>
+  </section>
+
+  <section class="en">
+    <h2>Bilmen gerekenler</h2>
+    <ul>
+      <li>Otomatik çıkan tab kusursuz değildir, özellikle distorsiyonlu ve kalabalık şarkılarda. Emin olunmayan notalar farklı renktedir ve puana katılmaz.</li>
+      <li>Şarkı ayırma NVIDIA ekran kartında birkaç dakika sürer. Ekran kartı yoksa çalışır ama çok daha yavaştır.</li>
+      <li>Windows "bilgisayarınız korundu" uyarısı gösterebilir, çünkü program imzalı değil. "Ek bilgi", sonra "Yine de çalıştır" de.</li>
+      <li>Şarkıların bilgisayarından çıkmaz. İnternet yalnızca kurulum, modeller, yazı tipi ve güncelleme için kullanılır.</li>
+      <li>Kaynak kodu açık: <a href="https://github.com/mustafagunes2763/gitar-kocu">GitHub sayfası</a>.</li>
+    </ul>
+  </section>
+</main>
+<footer><div class="en">Gitar Koçu, kişisel bir gitar çalışma projesidir.</div></footer>
+<script>
+// Surum bilgisi (araclar/yayinla.py uretir)
+fetch("surum.json", { cache: "no-cache" }).then(r => r.json()).then(s => {
+  document.getElementById("surum").textContent = `Sürüm ${s.surum}, ${Math.round(s.boyut / 1024)} KB. Ücretsiz. Windows 10 ve 11.`;
+}).catch(() => {});
+// Kayan tab: La minor pentatonik, calma cizgisine gelen nota yanar
+(() => {
+  const cv = document.getElementById("tab"), x = cv.getContext("2d"), dur = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const kalip = [[6,5],[6,8],[5,5],[5,7],[4,5],[4,7],[3,5],[3,7],[2,5],[2,8],[1,5],[1,8],[1,5],[2,8],[2,5],[3,7],[3,5],[4,7],[4,5],[5,7],[5,5],[6,8]], ARA = 74;
+  function ciz(ms) {
+    const w = cv.clientWidth, h = cv.clientHeight, d = devicePixelRatio || 1;
+    if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+    const Y = t => 20 + (t - 1) * 27, cizgi = Math.max(60, (w - 1080) / 2 + 24), kay = dur ? 0 : ms / 1000 * 92;
+    for (let t = 1; t <= 6; t++) { x.strokeStyle = "#54442f"; x.lineWidth = .7 + t * .28; x.beginPath(); x.moveTo(0, Y(t)); x.lineTo(w, Y(t)); x.stroke(); }
+    x.textAlign = "center"; x.textBaseline = "middle"; x.font = '700 16px "Barlow Condensed", "Arial Narrow", sans-serif';
+    const ilk = Math.floor((kay - cizgi) / ARA) - 1;
+    for (let i = ilk; i < ilk + w / ARA + 4; i++) {
+      const px = cizgi + 40 + i * ARA - kay, [t, p] = kalip[((i % kalip.length) + kalip.length) % kalip.length], y = Y(t), gecti = px < cizgi;
+      const yakin = Math.max(0, 1 - Math.abs(px - cizgi) / 30);
+      x.fillStyle = gecti ? "#4cc38a" : "#f2a33a"; x.globalAlpha = gecti ? Math.max(.25, 1 - (cizgi - px) / 420) : 1;
+      const b = 13 + yakin * 3; x.beginPath(); x.roundRect(px - b, y - 11 - yakin * 2, b * 2, 22 + yakin * 4, 6); x.fill();
+      x.fillStyle = "#1a1205"; x.fillText(p, px, y + 1); x.globalAlpha = 1;
+    }
+    x.fillStyle = "#f3ead9"; x.fillRect(cizgi - 1, 4, 2, h - 14);
+    if (!dur) requestAnimationFrame(ciz);
+  }
+  requestAnimationFrame(ciz); if (dur) addEventListener("resize", () => ciz(0));
+})();
+</script>
+</body>
+</html>

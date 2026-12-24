@@ -1,0 +1,1 @@
+"""Gitar Kocu ses motoru."""

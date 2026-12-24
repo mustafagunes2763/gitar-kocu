@@ -1,0 +1,35 @@
+GİTAR KOÇU - YOL HARİTASI
+=========================
+
+BİTENLER
+  Aşama 1  Ses kartı, akort aleti, intonasyon testi, amfi, metronom
+  Aşama 2  Şarkıyı 6 parçaya ayırma, mikser, yavaşlatma, A-B döngüsü
+  Aşama 3  Otomatik nota/tempo çıkarma, kayan tab, gitar sapı, editör
+  Aşama 4  Çalma modu: puanlama, bekleme modu, zorluk, hata haritası, kalibrasyon
+  Aşama 5  Puan geçmişi ve en iyi skor, günlük çalışma süresi, otomatik hızlanma,
+           sayım, kendini kaydetme, akor adları ve şemaları, İlerleme sekmesi
+  Aşama 6  Hazır tab içe aktarma (Guitar Pro 3-5, .gp, MusicXML) ve tabı şarkıya
+           otomatik / elle hizalama
+  Aşama 7  Tasarım baştan aşağı yenilendi ("Sahne" yönü: sıcak koyu zemin,
+           kehribar vurgu, sol menü, tek "Çal" ekranı), uygulama logosu,
+           pencere simgesi, masaüstü kısayolu (köşeleri yuvarlatılmış logo)
+
+  Tarama   (Aralık 2026) Bütün kod baştan sona tarandı, bulunan hatalar düzeltildi:
+           yavaş hızda zamanlama ve kaybolan ilk nota, A-B döngüsü, şarkı açıkken
+           çıkan notaların puanlamaya geçmemesi, ses kartını adından bulma, USB
+           çıkınca uyarı, birbiriyle uyuşmayan mikser düğmeleri ve diğerleri.
+           Hepsi testler/test_hatalar.py ile denetleniyor.
+
+  Gitarsız yapılabilenler (Aralık 2026)
+           Alıştırma modu ve 15 dakikalık günlük çalışma; yavaşlatınca net davul; tabda
+           teknikler; yeni amfi (kabin, koro, delay, reverb, hazır tonlar); şarkının tonunu
+           ve akordunu bulma, yarım ses kaydırma; tabı PDF yapma; siteden tek tuşla
+           güncelleme. Hepsi testler/test_yenilikler.py ile denetleniyor.
+
+DURUM
+  Kurulum, şarkı ayırma, nota çıkarma ve ASIO sesi gerçek PC'de çalıştı (Kasım 2026).
+  Gerçek gitarla akort, amfi tonu ve puanlama hakkında henüz geri bildirim yok.
+
+SIRADA
+  Gerçek gitarla ince ayar: vuruş algılama, güven eşikleri, amfi tonları, alıştırmalarda
+  çekiç/çekme ve bend puanlaması (hepsi yalnızca sentetik sesle denendi).

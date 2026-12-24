@@ -1,0 +1,208 @@
+GİTAR KOÇU (Aralık 2026 sürümü)
+===============================
+
+Ekranlar (soldaki menü):
+  Çal        : Asıl ekran. Kayan tab, dalga formu, gitar sapı, akor şeması,
+               puanlama ve skor, parçaların sesi (mikser), yavaşlatma, A-B
+               döngüsü, sayım, otomatik hızlanma, kendini kaydetme, tab editörü,
+               hazır tab içe aktarma
+  Şarkılar   : Şarkı ekleme ve 6 parçaya ayırma (davul, bas, vokal, gitar,
+               piyano, diğer), kütüphane, %1 adımlı hız ayarı
+  Alıştırma  : 15 dakikalık günlük çalışma; ısınma, gam, akor geçişi, çekiç/çekme,
+               bend... tempo merdiveniyle
+  Akort      : Akort aleti (standart, yarım ton aşağı, Drop D ve diğerleri)
+  Amfi       : Hazır tonlar, kabin, koro, delay, reverb; kendi tonunu kaydetme
+  Metronom   : BPM, ölçü, tap tempo
+  İlerleme   : Çalışma süresi, şarkı başına en iyi puanlar, kayıtların
+  İntonasyon : Gitarının 12. perdede doğru nota verip vermediğini ölçer
+  Ses kartı  : MiniFuse'u seçip sesi başlatma, gecikme kalibrasyonu
+
+Sol altta ses durumu, giriş seviyesi ve algılanan nota her ekranda görünür.
+
+Görünüm notu: Başlık yazı tipi (Barlow) internet varken bir kere indirilir.
+İnternet yoksa Windows'un kendi yazı tipi kullanılır, uygulama aynı çalışır.
+
+
+İLK KURULUM (bir kere yapılır)
+------------------------------
+1. Bu klasörü (GitarKocu) masaüstü gibi kolay bir yere çıkar.
+   ÖNEMLİ: Zip'in içinden çalıştırma, önce "Tümünü ayıkla" de.
+2. MiniFuse Control Center'ı Arturia sitesinden güncel indirip kur
+   (sürücü kutucuğu işaretli olsun). MiniFuse'u USB ile tak.
+3. kur.bat dosyasına çift tıkla.
+   - Windows "bilgisayarınız korundu" derse: "Ek bilgi" > "Yine de çalıştır".
+   - Python yoksa kendisi kurar, sonra pencereyi kapatıp kur.bat'a TEKRAR
+     çift tıklamanı ister.
+   - Paketleri indirir. Şarkı ayırma için PyTorch da iner (~2.5 GB),
+     internet hızına göre 10-30 dakika sürebilir. Sonunda testleri çalıştırır.
+   - "KURULUM TAMAM" yazısını görünce bitti. Kurulum masaüstüne "Gitar Koçu"
+     simgesini de koyar.
+
+
+GÜNCELLEME (uygulama zaten kuruluysa)
+-------------------------------------
+Uygulama açılınca sitede yeni sürüm var mı diye bakar. Varsa üstte "Yeni sürüm
+hazır" çıkar: "Güncelle"ye, sonra "Yeniden başlat"a bas. Şarkılarına, ayarlarına,
+puanlarına ve logona dokunulmaz; değişen dosyaların eskisi onceki_surum
+klasöründe durur. İnternet yoksa ya da bu düğme çalışmazsa elle güncelle:
+1. Yeni zip'i "Tümünü ayıkla" ile herhangi bir yere çıkar (ör. masaüstü).
+2. Uygulama açıksa kapat. Çıkan klasördeki guncelle.bat dosyasına çift tıkla.
+   Kurulu uygulamayı kendisi bulur ve yeni dosyaları üstüne kopyalar.
+   Şarkıların, kayıtların, ayarların ve puan geçmişin olduğu gibi kalır.
+3. "GUNCELLEME TAMAM" yazınca bitti; çıkardığın klasörü silebilirsin.
+
+
+HER SEFERİNDE
+-------------
+1. MiniFuse'u tak, gitarı INPUT'a tak, kulaklığı MiniFuse'a tak.
+2. MiniFuse üzerinde:  INST düğmesi AÇIK,  MONITOR düğmesi KAPALI.
+3. Masaüstündeki "Gitar Koçu" simgesine çift tıkla.
+   (Simge yoksa ya da uygulama açılmıyorsa: klasördeki baslat.bat. O, hata
+   olursa siyah pencerede gösterir.)
+4. İlk açılışta "Ses kartı" ekranında:
+     Sürücü: ASIO    Giriş/Çıkış: MiniFuse    Sesi Başlat
+   Sonraki açılışlarda ayarları hatırlar, kendisi başlar.
+   MiniFuse'u uygulama açıldıktan sonra taktıysan: "Çal" ekranındaki "Sesi başlat".
+5. Gitarı çalarken sol alttaki giriş çubuğu yeşilde kalsın. Kırmızı "KIRPMA"
+   yanarsa MiniFuse'daki GAIN düğmesini biraz kıs.
+
+
+ŞARKI ÇALIŞMAK
+--------------
+1. "Şarkılar" ekranında "Şarkı ekle"ye bas, telefondan attığın dosyayı seç.
+2. Ayırma bitince (yüzde gösterir) "Aç"a bas. "Ad" düğmesiyle şarkının adını
+   değiştirebilirsin ("Grup - Şarkı" biçiminde yazarsan grup adı ayrı görünür).
+3. Mikserde "Gitarsız" de, %75 hızdan başla, zor bölümü dalga formunda
+   sürükleyerek seç (döngü olur), üstüne çal.
+Kısayollar: Boşluk = oynat/duraklat, A/B = döngü noktası, L = döngü aç/kapa.
+İlk ayırmada model (~80 MB) internetten bir kere indirilir.
+
+
+TAB İLE ÇALIŞMAK
+----------------
+Şarkı ayrıldıktan sonra notalar kendiliğinden çıkarılır (listede "♪ ... nota").
+1. Şarkıyı aç, "Çal" ekranı kendiliğinden açılır. Rakamlar perde numarası, üst satır ince Mi.
+2. "Gitarsız" + %75 hız ile başla. Alttaki sapta turuncu halkalar sıradaki notayı
+   gösterir; doğru notayı çalınca nokta yeşile döner.
+3. Otomatik çıkarma kusursuz değildir. "Tab sesi"ni açıp şarkıyla birlikte dinle:
+   yanlış duyduğun yerde "Düzenle"ye basıp notayı düzelt (tıkla, perdeyi yaz).
+   Hardal rengi notalar programın emin olmadıklarıdır, önce onlara bak. Bunlar
+   puana katılmaz ve bekleme modunda şarkıyı durdurmaz; düzeltirsen katılır.
+4. Vuruş çizgileri fazla sık/seyrekse ÷2 / ×2. Akort farklıysa (ör. yarım ton
+   aşağı) "Akort"tan seç, perdeler ona göre yeniden hesaplanır.
+5. Sonuç çok kalabalıksa Hassasiyet = Düşük, eksikse Yüksek seçip yeniden çıkar.
+
+
+ÇALMA MODU (PUANLAMA)
+---------------------
+İlk kullanımdan önce BİR KERE: "Ses kartı" ekranı > "Gecikme kalibrasyonu". 8 tık
+sesinde tellere vurursun, program gecikmeyi ölçüp kaydeder.
+1. "Çal" ekranında "Puanlama"ya bas (P tuşu).
+2. Yeni öğrenirken "Bekleme modu": şarkı her notada durur, doğru notayı çalınca
+   devam eder. Ne duyduğunu ve ne beklediğini yazar. Tabdaki nota yanlışsa N
+   tuşu (ya da "Bu notayı geç") ile sonrakine atla.
+3. Parçayı öğrenince "Şarkı akar": her nota yeşil (doğru), sarı (erken/geç) ya da
+   kırmızı (yanlış / çalınmadı) olur. Zorluk: Kolay ±150 ms, Normal ±100, Sıkı ±60.
+4. Tabın altındaki şerit hata haritasıdır. "En çok zorlandığın yerler"deki
+   düğmeler o ölçüyü döngüye alır; döngüde her turun yüzdesi yan yana görünür.
+Akorlarda kök notaya bakılır (Sıkı'da diğer notalara da). Tab yanlışsa puan da
+yanlış çıkar: önce tabı düzelt.
+
+
+ALIŞTIRMA VE GÜNLÜK ÇALIŞMA
+---------------------------
+"Alıştırma" ekranında "Çalışmaya başla": ısınma, bir teknik, son çalıştığın şarkıda
+en çok hata yaptığın ölçüler ve baştan sona çalma. Süreyi (10-30 dk) ve seviyeni seç.
+Süre yalnızca sen çalarken işler; adım bitince sonraki hazırlanır, Boşluk ile başlat.
+Zor yerler, "Şarkı akar" modunda puanlama açıkken yaptığın hatalardan bulunur.
+Tek tek alıştırmalarda soldaki sayı başlangıç, sağdaki hedef tempodur (BPM). Bir turu
+%90 ve üstü çalınca hız %5 artar.
+
+
+ŞARKININ TONU VE AKORDU
+-----------------------
+Notalar çıkarılırken şarkının tonu ve gitarın akordu da tahmin edilir (tabın üstünde
+yazar). Daha önce eklediğin şarkıda "Şarkının tonunu ve akordunu bul"a bas.
+"Ton" düğmeleri şarkıyı yarım ses kaydırır. Örnek: şarkı yarım ton aşağı akortla
+çalınmışsa Ton +1 yap, gitarını standart akortta bırak, aynı perdelere bas.
+
+
+TAB TEKNİKLERİ VE PDF
+---------------------
+Guitar Pro / MusicXML dosyasındaki çekiç (H), çekme (P), kaydırma, bend, vibrato, palm
+mute (M) ve armonikler tabda görünür. Elle eklemek için "Düzenle"yi aç, notayı seç,
+H P S B V M R tuşlarına bas. Otomatik çıkan tablarda teknikler bulunmaz.
+"PDF olarak kaydet" tabı yazdırılabilir hale getirir (döngü açıksa yalnızca A-B arası).
+
+
+AMFİ
+----
+Hazır tonlardan birini seç, sonra düğmelerle oyna. Beğenince ad verip kaydet.
+İnternette ücretsiz bulunan kabin kayıtlarını (IR, .wav) "Kabin dosyası ekle" ile
+kullanabilirsin.
+
+
+HAZIR TAB İÇE AKTARMA
+---------------------
+Otomatik çıkan tab yetersizse (özellikle akorlu, distorsiyonlu şarkılarda) şarkının
+hazır tabını kullanabilirsin.
+Desteklenen dosyalar: Guitar Pro (.gp3 .gp4 .gp5 .gp) ve MusicXML (.musicxml .xml
+.mxl). Guitar Pro 6 (.gpx) desteklenmez; Guitar Pro'da .gp5 olarak kaydet.
+1. Şarkıyı aç, "Çal" ekranı > Düzenleme > "Hazır tab içe aktar", dosyayı seç.
+2. Çalacağın gitar parçasını seç (yalnızca 6 telli gitar parçaları).
+3. Program tabı şarkıya kendisi hizalar ve ne kadar emin olduğunu yazar.
+   "Tab sesi"ni açıp dinle: notalar şarkıyla aynı anda duyuluyorsa tamam.
+4. Kaymışsa: şarkıda gitarın ilk notasının çaldığı ana gel, "İlk nota = şu an"a
+   bas; ince ayar için "1 vuruş" / "½" düğmeleri. Tab iki kat hızlı ya da yavaş
+   akıyorsa "yavaşlat" / "hızlandır".
+5. Eski taba dönmek için "Geri al" ya da "Otomatik haline dön".
+Not: Hizalama, şarkının vuruş çizgilerine göre yapılır. Vuruş çizgileri yanlışsa
+(tabın üstündeki dikey çizgiler davulla uyuşmuyorsa) tab da kayar.
+
+
+PRATİK KOLAYLIKLARI VE İLERLEME
+-------------------------------
+"Çal" ekranındaki düğmeler:
+- Sayım: Oynat'a basınca şarkının temposunda 1-2-3-4 sayar, sonra başlar.
+- Otomatik hızlan: Bir bölümü döngüye al, düşük hızdan başla (ör. %60),
+  Puanlama açık ve "Şarkı akar" modunda çal. Bir turu %90 ve üstü çalarsan hız
+  %5 artar, seçtiğin hedefe (%75 / %90 / %100) kadar çıkar.
+- Kendini kaydet: Kulaklıktan duyduğunu (gitarın + şarkı) kaydeder, en fazla
+  10 dakika. Kayıtlar "kayitlar" klasörüne yazılır.
+- Akor şeması: Tabda akor varsa adı tabın üstünde yazar; altta şu anki ve
+  sıradaki akorun parmak şeması görünür (soldaki tel kalın Mi).
+"İlerleme" ekranı: günlük çalışma süresi, gün serisi, her şarkı için deneme
+sayısı ve en iyi skorlar, kayıtlarını dinleme / silme.
+
+
+SORUN OLURSA
+------------
+- Ses yoksa / hata verirse: Ses kartını kullanan diğer programları kapat
+  (DAW, tarayıcıdaki müzik). ASIO'yu aynı anda genelde tek program kullanır.
+- Çıtırtı varsa: Ses kartı ekranında Tampon'u 512 yap, sesi yeniden başlat.
+- Pencere boş/beyaz açılırsa: Microsoft "WebView2 Runtime" kurulu olmayabilir.
+  Microsoft sitesinden "WebView2 Runtime" indirip kur.
+- Şarkı ayırma hata verirse: şarkının klasöründeki (sarkilar\...) ayirma_kaydi.txt
+  dosyasını gönder. O sırada "Ayırmadan ekle" ile yine yavaşlatıp çalışabilirsin.
+- Nota çıkarma hata verirse: şarkının klasöründeki nota_kaydi.txt dosyasını gönder.
+- Her türlü hatada: ekran görüntüsü + bu klasördeki hata_kaydi.txt dosyasını
+  Claude'a gönder.
+
+
+DOSYALAR
+--------
+app.py            Uygulama penceresi
+ayirici.py        Şarkıyı parçalara ayıran program (arka planda çalışır)
+notaci.py         Notaları ve tempoyu çıkaran program (arka planda çalışır)
+sarkilar/         Eklediğin şarkılar, parçaları, tabları ve puan geçmişleri
+kayitlar/         Kendi kayıtların
+kabinler/         Eklediğin kabin (IR) dosyaları
+onceki_surum/     Son güncellemede değişen dosyaların eski hali
+istatistik.json   Günlük çalışma süreleri
+motor/            Ses motoru (algılama, amfi, metronom, ses kartı)
+arayuz/           Arayüz (index.html, tab.js)
+testler/          Motor testleri (kur.bat ve guncelle.bat çalıştırır)
+guncelle.bat      Kurulu uygulamayı bu klasördeki yeni sürümle günceller
+ses_testi.bat     Ses kartı açılmazsa: sorunu ses_testi.txt dosyasına yazar
+ayarlar.json      Senin ayarların (ilk kullanımdan sonra oluşur)
+hata_kaydi.txt    Hata kayıtları
